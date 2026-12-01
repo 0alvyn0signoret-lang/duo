@@ -1420,10 +1420,11 @@ const PEND={};
 async function loadSplash(n){if(SPL[n]||PEND[n]||window.claude)return;PEND[n]=1;try{
 if(!DDV)DDV=(await fetch(DD+"/api/versions.json").then(r=>r.json()))[0];
 const id=DID[n]||n;const j=await fetch(DD+"/cdn/"+DDV+"/data/fr_FR/champion/"+id+".json").then(r=>r.json());
-const skins=(j.data[id].skins||[]).filter(s=>Number.isInteger(s.num));const pick=skins.length>1?skins.filter(s=>s.num>0):skins;
-const s=pick[Math.floor(Math.random()*pick.length)]||{num:0,name:n};
-const url=DD+"/cdn/img/champion/splash/"+id+"_"+s.num+".jpg";
-await new Promise((ok,ko)=>{const im=new Image();im.onload=ok;im.onerror=ko;im.src=url});
+const skins=(j.data[id].skins||[]).filter(s=>Number.isInteger(s.num)&&!s.parentSkin&&!/\(/.test(s.name));const pick=skins.filter(s=>s.num>0);
+let s=pick.length?pick[Math.floor(Math.random()*pick.length)]:{num:0,name:n};
+const ld=u=>new Promise((ok,ko)=>{const im=new Image();im.onload=ok;im.onerror=ko;im.src=u});
+let url=DD+"/cdn/img/champion/splash/"+id+"_"+s.num+".jpg";
+try{await ld(url)}catch(e){s={num:0,name:n};url=DD+"/cdn/img/champion/splash/"+id+"_0.jpg";await ld(url)}
 SPL[n]=url;SKN[n]=s.name==="default"?n:String(s.name);setHero()}catch(e){}}
 function loadAllSplash(){loadSplash(S.a.mid);loadSplash(S.a.jgl)}
 loadAllSplash();
