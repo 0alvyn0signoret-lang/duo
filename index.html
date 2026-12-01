@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo Mid Jungle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cinzel+Decorative:wght@700;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE coaching tool for two friends in champ select, direct and practical
+   IDEA a draft board: your side in spirit blue, the enemy side in crimson, the jungle in moss green, like the two halves of the rift
+   PICTURE the live draft board with both teams face to face and the comparison bars between them
+   COLOUR white or deep ink ground; blue for your team, crimson for the enemy, moss green for the jungle, gold for warnings
+   TYPE Cinzel for titles, Figtree for text
+   LAYOUT laptop: two team columns then comparison; phone: stacked, your team first */
+:root{color-scheme:dark;--bg:#0c0b0f;--ink:#f1ede6;--mut:#a39d97;--pan:#16141a;--line:#2b2730;--red:#e0283d;--redbg:#2a0f14;--blue:#3d7cf0;--bluebg:#0f1a30;--grn:#e8c56a;--grnbg:#2a2312;--gold:#f0b43c;--goldbg:#2c2210;--grey:#8d8792;--paper:#f1ede6}
+:root[data-theme=light]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.2vw,44px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+main h2::after{content:"";display:block;width:min(160px,40%);height:7px;margin-top:6px;background:linear-gradient(90deg,var(--red) 0 48%,transparent 48% 52%,var(--blue) 52%);clip-path:polygon(0 30%,8% 0,30% 25%,52% 5%,75% 30%,100% 10%,96% 80%,70% 100%,45% 70%,20% 100%,2% 85%)}
+.card h2::after,.team h2::after,.pick h2::after{display:none}
+h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 10px}
+.top{background:#070609;color:#fff;padding:26px max(5vw,16px) 0;position:relative;overflow:hidden;isolation:isolate}
+.paint{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.top h1{font-size:clamp(34px,5.4vw,60px);text-shadow:0 2px 0 #000,0 0 24px rgba(0,0,0,.6)}
+.top p{text-shadow:0 1px 2px #000;background:rgba(7,6,9,.72);display:inline-block;padding:6px 10px;border-radius:4px}
+.top p{color:#f3f0ff;max-width:72ch;margin:6px 0 10px;font-size:15px}
+.sync{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}
+.pill{background:rgba(0,0,0,.28);border-radius:99px;padding:6px 12px;font-weight:700}
+.sync button{min-height:36px;padding:4px 12px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+.sync button[aria-pressed=true]{background:#fff;color:#17131d}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:12px 13px;font-weight:700;font-size:15px;border-radius:10px 10px 0 0;min-height:44px}
+nav a:hover{background:rgba(255,255,255,.14)}
+nav a.on{background:var(--bg);color:var(--paper);box-shadow:inset 0 3px 0 var(--red)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+section[data-v]{display:none}
+section[data-v].on{display:block}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.team{border-radius:6px;padding:18px 16px 16px;border:1px solid var(--line);position:relative;background:var(--pan)!important}
+.team::before{content:"";position:absolute;left:-4px;right:30%;top:-7px;height:14px;clip-path:polygon(0 40%,4% 10%,12% 30%,22% 5%,35% 25%,48% 0,60% 20%,72% 8%,85% 30%,100% 15%,97% 70%,86% 95%,70% 75%,55% 100%,40% 80%,25% 100%,12% 80%,3% 95%)}
+.team.us::before{background:var(--blue)}
+.team.them::before{background:var(--red)}
+.team.us{border-color:var(--blue);background:var(--bluebg)}
+.team.them{border-color:var(--red);background:var(--redbg)}
+.team h2{font-size:22px}
+.team.us h2{color:var(--blue)}
+.team.them h2{color:var(--red)}
+.slotrow{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.slotrow label{font-weight:800;font-size:14px}
+.slotrow .who{font-size:12px;font-weight:700;color:var(--grn)}
+select,input[type=search]{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px;min-height:44px;width:100%}
+button{font:600 15px Figtree,sans-serif;cursor:pointer;border-radius:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.feed{width:70px;font-size:13px}
+button.feed[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.small{font-size:13px;color:var(--mut)}
+.cmp{margin-top:22px}
+.mrow{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.mrow b{font-size:14px}
+.hb{height:14px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.hb i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.hb.u i{background:var(--blue)}
+.hb.t i{background:var(--red)}
+.mrow span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.ph{border-radius:6px;padding:12px;text-align:center;border:2px solid var(--line)}
+.ph strong{display:block;font-family:Cinzel,serif;font-size:20px}
+.ph.u{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+.ph.t{border-color:var(--red);color:var(--red);background:var(--redbg)}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px}
+.inv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:6px 0 18px}
+.slot{border-radius:6px;padding:10px 8px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent}
+.slot b{font-family:Cinzel,serif;font-size:clamp(16px,2vw,24px);line-height:1}
+.slot span{font-size:13px;font-weight:600;line-height:1.2}
+.slot i{font-style:normal;font-size:12px;opacity:.85}
+.o{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.d{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.b{background:var(--pan);border-color:var(--grey);color:var(--grey)}
+.g{background:var(--grnbg);border-color:var(--grn);color:var(--grn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--pan);border:1px solid var(--line)}
+.chip.hot{background:var(--goldbg);border-color:var(--gold);color:var(--gold)}
+.chip.ok{background:var(--grnbg);border-color:var(--grn);color:var(--grn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--pan)}
+.card h3{font-family:Figtree,sans-serif;font-weight:800;font-size:16px}
+ol.why{margin:0;padding-left:22px}
+ol.why li{margin-bottom:10px}
+.alert{border-left:4px solid var(--gold);background:var(--goldbg);padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:8px}
+.note{border-left:4px solid var(--grn);background:var(--grnbg);padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:8px}
+.phase{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 14px;border-top:1px solid var(--line);padding:10px 0}
+.phase dt{font-weight:800;color:var(--red)}
+.phase dd{margin:0}
+.diff{display:inline-flex;gap:3px;vertical-align:middle}
+.diff i{width:10px;height:10px;border-radius:2px;background:var(--line)}
+.diff i.f{background:var(--red)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0 22px}
+.mbtn{text-align:left;display:flex;flex-direction:column;gap:4px;padding:10px 12px}
+.mbtn small{font-weight:500;color:var(--mut);font-size:13px}
+.mbtn.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.wr{font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.guide h3{margin-top:18px}
+.guide ul{padding-left:20px;margin:6px 0 12px}
+.guide li{margin-bottom:6px}
+.combo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.keys{font-family:Cinzel,serif;font-weight:700;color:var(--red);font-size:20px}
+.subnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.subnav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:13px;color:var(--mut)}
+footer a{color:var(--blue)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.inv{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.board{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:6.5em minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.inv{grid-template-columns:repeat(2,minmax(0,1fr))}.phase{grid-template-columns:minmax(0,1fr)}nav a{padding:10px 8px;font-size:14px}.top{background:var(--blue)}.phases{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.slot{animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+
+.cb{position:relative;flex:1}
+.cb input{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+.sug{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px}
+.sug.on{display:block}
+.sug button{display:block;width:100%;text-align:left;border:0;min-height:40px;border-radius:8px;background:transparent}
+.sug button.first{background:var(--pan);font-weight:800}
+.sug button:hover{background:var(--bluebg)}
+.chs{display:flex;flex-wrap:wrap;gap:6px}
+.chs button{flex:1 1 auto}
+.chs button[aria-pressed=true]{background:var(--grn);border-color:var(--grn);color:var(--bg)}
+.chs.big button{font-size:17px;min-height:52px;padding:10px 18px;flex:0 1 auto}
+.pick{margin-bottom:18px}
+.pick h2{margin-bottom:10px}
+.slotrow{grid-template-columns:4.6em minmax(0,1fr)}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.stt{min-width:104px;font-size:14px}
+.stt.feed{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.stt.behind{background:var(--grey);border-color:var(--grey);color:var(--bg)}
+.subnav a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.tl{border-left:3px solid var(--blue);margin-left:8px;padding-left:18px}
+.tstep{position:relative;padding:4px 0 14px}
+.tstep::before{content:"";position:absolute;left:-26px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--blue);border:3px solid var(--bg)}
+.tt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tt strong{font-family:Cinzel,serif;font-size:19px}
+.tstep ul{margin:6px 0 0;padding-left:18px}
+.tstep li{margin-bottom:5px}
+#p-draft,#p-live,#p-cmp,#p-flow{scroll-margin-top:12px}
+
+.ci,.cbi,.si,.bi,.li,.mi,.vi,.wi,.si2{display:inline-block;object-fit:cover;flex:none}
+.cb.hasi input{padding-left:46px}
+.cbi{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:6px;pointer-events:none;box-shadow:0 0 0 1px var(--line)}
+.si{width:28px;height:28px;border-radius:5px;margin-right:8px}
+.sug button{display:flex;align-items:center}
+.bi{width:30px;height:30px;border-radius:50%;margin-right:8px;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.chs button{display:inline-flex;align-items:center;justify-content:center}
+.chs.big .bi{width:40px;height:40px}
+.lname{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.li{width:34px;height:34px;border-radius:6px}
+.mbtn{position:relative;padding-left:62px;min-height:66px}
+.mi{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.vs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vi{width:44px;height:44px;border-radius:8px;box-shadow:0 0 0 2px var(--line)}
+.si2{width:min(64px,100%);height:auto;aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 2px currentColor;margin:6px 0}
+.wi{width:30px;height:30px;border-radius:5px;vertical-align:middle;margin-right:8px}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="paint" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<filter id="brush" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.09" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="34"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0"/></filter>
+<linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#7a0716"/><stop offset=".55" stop-color="#e0283d"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient>
+<linearGradient id="gb" x1="1" x2="0"><stop offset="0" stop-color="#0b2a6e"/><stop offset=".6" stop-color="#3d7cf0"/><stop offset="1" stop-color="#8fb8ff"/></linearGradient>
+</defs>
+<g filter="url(#brush)">
+<path d="M-40 250 C 200 170, 420 230, 640 150 S 1000 60, 1260 110 L 1260 170 C 1000 140, 800 220, 620 240 S 180 290, -40 320 Z" fill="url(#gr)" opacity=".92"/>
+<path d="M1260 10 C 1000 70, 820 20, 600 90 S 200 160, -40 120 L -40 60 C 200 100, 420 60, 640 30 S 1000 -20, 1260 -40 Z" fill="url(#gb)" opacity=".9"/>
+<path d="M700 300 C 820 220, 980 230, 1260 180 L 1260 230 C 1000 260, 860 270, 760 320 Z" fill="#0c0b0f" opacity=".8"/>
+<path d="M-40 175 C 120 150, 260 175, 380 140 L 380 152 C 260 190, 120 170, -40 195 Z" fill="#f1ede6" opacity=".35"/>
+</g>
+<rect width="1200" height="300" filter="url(#grain)"/>
+</svg>
+<h1>Alvyn <span style="color:var(--red)">&amp;</span> Loan</h1>
+<p>Partie : la draft, le déroulé de la game et qui est feed en direct. Alvyn : ton mid. Loan : sa jungle. Données du patch 26.23.</p>
+<div class="sync"><span class="pill" id="sync">Synchro : connexion…</span><span>Je suis :</span><button data-role="mid" aria-pressed="false">Alvyn</button><button data-role="jgl" aria-pressed="false">Loan</button></div>
+<nav id="nav">
+<a href="#partie" data-t="partie">Partie</a>
+<a href="#alvyn" data-t="alvyn">Alvyn</a>
+<a href="#loan" data-t="loan">Loan</a>
+</nav>
+</header>
+<main>
+<section data-v="partie">
+<div class="subnav" id="pnav"><a href="#partie" class="jump" data-to="p-draft">Draft</a><a href="#partie" class="jump" data-to="p-live">En jeu : qui est feed</a><a href="#partie" class="jump" data-to="p-cmp">Comparaison</a><a href="#partie" class="jump" data-to="p-flow">Déroulé de la partie</a></div>
+<div id="p-draft" class="board">
+<div class="team us"><h2>Votre équipe</h2><div id="us"></div></div>
+<div class="team them"><h2>Équipe ennemie</h2><div id="them"></div>
+<div style="display:flex;gap:6px;margin-top:12px"><button id="b-ex" style="flex:1">Exemple</button><button id="b-reset" style="flex:1">Vider les ennemis</button></div>
+</div>
+</div>
+<p class="small" style="margin-top:8px">Tape les premières lettres d'un champion (« lee », « maitre yi », « j4 », « tf »…). Entrée valide le premier résultat, et s'il ne reste qu'un champion possible, il est choisi tout seul.</p>
+<div id="p-live" class="cmp"><h2>En jeu : qui est feed ?</h2><p class="small">Pendant la game, clique sur l'état de chaque champion : normal, feed (il a pris de l'avance) ou derrière. Tout se recalcule : builds d'Alvyn et de Loan, et comment jouer maintenant.</p><div id="live"></div><div id="liveout"></div></div>
+<div id="p-cmp" class="cmp"><h2>Comparaison des compos</h2><div id="cmp"></div></div>
+<div id="p-flow" class="cmp"><h2>Déroulé de la partie</h2><div id="flow"></div></div>
+</section>
+<section data-v="alvyn">
+<div class="pick" id="pick-mid"></div>
+<div class="subnav"><button data-as="build" aria-pressed="true">Build et plan de cette game</button><button data-as="mu" aria-pressed="false">Guide des match-ups</button><button data-as="guides" aria-pressed="false">Guides</button></div>
+<div class="asec" data-asec="build"><div id="midout"></div></div>
+<div class="asec" data-asec="mu" style="display:none"><div id="mumid"></div></div>
+<div class="asec" data-asec="guides" style="display:none">
+<div class="subnav"><button data-g="assassins" aria-pressed="true">Contre les assassins</button><button data-g="derriere" aria-pressed="false">Quand je suis derrière</button><button data-g="bases" aria-pressed="false">Bases de Yone</button></div>
+<div class="guide gsec" data-gs="assassins">
+<h2>Contre les assassins</h2>
+<div class="two">
+<div>
+<p>Ton point faible. Un assassin gagne quand il te trouve seul, PV pas pleins, avec ses sorts disponibles et les tiens utilisés. Ton travail : ne jamais lui offrir ces quatre conditions en même temps.</p>
+<h3>Ce que Yone a pour lui</h3>
+<ul>
+<li><strong>Ton W (bouclier)</strong> grossit avec ton AD bonus et le nombre de champions touchés. Ne le lance pas pour farmer quand l'assassin peut te sauter dessus : garde-le pour sa rotation.</li>
+<li><strong>Ton E est un aller-retour.</strong> Tu reviens à ton point de départ. Lance-le vers l'assassin pour un échange, et le retour te ramène hors de son combo. Ne l'utilise jamais juste pour farmer contre un assassin.</li>
+<li><strong>Q3 et R projettent en l'air.</strong> Ça coupe les canalisations (le R de Katarina, par exemple). Garde ton Q3 chargé quand l'assassin peut engager.</li>
+<li><strong>Shieldbow en premier objet</strong> : son bouclier Lifeline se déclenche quand tu passes sous 30 % de PV. C'est exactement le moment où un assassin pense t'avoir tué.</li>
+</ul>
+<h3>Runes et sorts</h3>
+<ul>
+<li>Fatigue (Exhaust) + Saut éclair : la Fatigue réduit fortement ses dégâts pendant son all-in. Mets-la dès qu'il saute, pas après ta mort.</li>
+<li>Volonté en secondaire avec Plaques osseuses (Bone Plating) : réduit les dégâts de ses premiers sorts en combo.</li>
+<li>Départ Doran's Shield si l'assassin a des dégâts à distance (Akali, LeBlanc, Ekko).</li>
+</ul>
+</div>
+<div>
+<h3>Lire son temps de recharge clé</h3>
+<p>Chaque assassin a UN sort qui lui sert à la fois à engager et à fuir. Quand il l'a utilisé, c'est ta fenêtre pour un all-in.</p>
+<div id="cdtable"></div>
+<h3>Objets selon l'assassin</h3>
+<ul>
+<li><strong>Assassin AD</strong> (Zed, Talon, Qiyana, Naafiri, Kha'Zix, Rengar) : Death's Dance en 3e objet, voire en 2e s'il est très feed. Une Cloth Armor en composant si le retour est pauvre.</li>
+<li><strong>Assassin AP</strong> (Katarina, LeBlanc, Akali, Fizz, Ekko, Kassadin, Evelynn) : Wit's End en 3e. Sandales de Mercure s'il a du contrôle (LeBlanc, Ekko). Guardian Angel en 4e.</li>
+<li><strong>Guardian Angel</strong> dès que deux assassins sont dans la compo ennemie. Ils te tueront de toute façon une fois en teamfight : autant revenir.</li>
+</ul>
+<h3>Après le niveau 6</h3>
+<ul>
+<li>L'assassin va roam. Pousse ta vague, ping, et suis-le en bot ou en top, ou prends les plaques de ta tour.</li>
+<li>Wards : rivière côté bot et côté top. Une Control Ward dans ton brush de lane contre Akali, Talon, Qiyana, Evelynn.</li>
+<li>En teamfight, ne passe jamais devant ton équipe. Laisse l'assassin plonger sur quelqu'un, puis R sur lui : il est déjà au milieu de ton équipe, sans ses sorts.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="guide gsec" data-gs="derriere" style="display:none">
+<h2>Quand je suis derrière</h2>
+<div class="two">
+<div>
+<p>Yone reste utile même derrière : avec Shieldbow + Infinity Edge, tu atteins 100 % de critique, et un bon R en teamfight peut retourner une partie. Ton but n'est plus de gagner ta lane. C'est d'arriver à 2 objets sans donner d'autres kills.</p>
+<h3>En lane</h3>
+<ul>
+<li><strong>Arrête de forcer le 1v1.</strong> Chaque mort de plus agrandit l'écart. Ce n'est plus ta fenêtre.</li>
+<li><strong>Farm avec Q à distance max.</strong> Ton Q ne coûte rien. Laisse la vague venir sous ta tour plutôt que d'aller la chercher.</li>
+<li><strong>Nettoie la vague vite avec W + Q</strong> quand l'ennemi roam ou quand tu dois rentrer à la base. Une vague perdue sous la tour, ce sont des sous perdus.</li>
+<li><strong>Ne pousse jamais sans info</strong> sur la jungle adverse et sur ton vis-à-vis. Si tu ne vois pas au moins 3 ennemis sur la carte, reste derrière la rivière.</li>
+<li><strong>Garde la Fatigue (ou le Saut éclair) pour survivre</strong>, pas pour tenter un kill.</li>
+</ul>
+<h3>Achats</h3>
+<ul>
+<li>Termine quand même le Shieldbow : c'est ton bouclier anti-burst.</li>
+<li>Si l'objet suivant est loin, achète d'abord le composant défensif utile (Cloth Armor contre l'AD, Null-Magic Mantle contre l'AP) plutôt qu'une BF Sword.</li>
+<li>Guardian Angel en 3e objet si les assassins ennemis sont feed.</li>
+<li>Une Control Ward à chaque retour. C'est le meilleur investissement quand tu es derrière.</li>
+</ul>
+</div>
+<div>
+<h3>Mid game : où être</h3>
+<ul>
+<li>Avec ton équipe, 1 minute avant chaque objectif (dragon, grubs, héraut, baron). Pas seul en side lane.</li>
+<li>Si tu dois farmer une side lane, fais-le du côté où ton équipe se trouve, et seulement avec une ward devant toi.</li>
+<li>Prends les camps de ta jungle que ton jungler laisse : de l'or sans risque.</li>
+</ul>
+<h3>Teamfights</h3>
+<ul>
+<li>Arrive par le flanc, dans le brouillard. Le E sert à entrer, son retour sert à ressortir.</li>
+<li>Attends que leur gros contrôle soit utilisé (la cage de Veigar, le R de Malphite, l'étourdissement d'Annie…) avant d'entrer.</li>
+<li>Ton R vaut le coup sur 2 ennemis ou plus, ou sur le carry qui a déjà utilisé son Flash.</li>
+<li>Vise l'ennemi feed : le tuer rapporte une prime (shutdown) qui peut effacer ton retard.</li>
+</ul>
+<h3>Le mental</h3>
+<p>En Silver, les parties durent et les équipes font des erreurs. Une game perdue à 10 minutes n'est pas perdue à 25. Joue pour ton pic à 2 objets, pas pour te venger de ton vis-à-vis.</p>
+</div>
+</div>
+</div>
+<div class="guide gsec" data-gs="bases" style="display:none">
+<h2>Bases de Yone</h2>
+<div class="two">
+<div>
+<h3>Ton kit, ce qu'il faut retenir</h3>
+<ul>
+<li><strong>Passif (Voie du chasseur)</strong> : une attaque sur deux inflige des dégâts magiques. L'armure seule ne suffit donc pas contre toi, ce qui t'aide contre les tanks. Ta chance de critique est aussi doublée : Shieldbow (25 %) + Infinity Edge (25 %) = 100 % de critique.</li>
+<li><strong>Q (Acier mortel)</strong> : la vitesse d'attaque bonus réduit son temps de recharge. Au 3e coup, il te fait dasher et projette en l'air.</li>
+<li><strong>W (Fente spirituelle)</strong> : dégâts en % des PV max + bouclier. Son temps de recharge baisse aussi avec la vitesse d'attaque.</li>
+<li><strong>E (Âme libérée)</strong> : tu sors de ton corps avec un bonus de vitesse, puis tu reviens à ton point de départ. Une partie des dégâts infligés pendant ce temps se répète au retour.</li>
+<li><strong>R (Destin scellé)</strong> : dash en ligne qui projette tout le monde en l'air et les attire vers toi.</li>
+<li>Patch 26.21 : léger nerf du Q (ratio AD 110 % → 105 %). Patch 26.17 : buff du passif, la pénalité aux critiques passe de -10 % à -5 %.</li>
+</ul>
+<h3>Paliers de puissance</h3>
+<ul>
+<li><strong>Niveau 2</strong> (Q + W) et <strong>niveau 3</strong> (E) : premiers vrais échanges.</li>
+<li><strong>Niveau 6</strong> : le R donne une énorme pression de kill.</li>
+<li><strong>Shieldbow</strong> : premier pic, tu deviens dur à burst.</li>
+<li><strong>Shieldbow + IE</strong> : 100 % de critique. C'est LE gros pic de Yone.</li>
+<li><strong>3 objets + niveaux 11 et 16</strong> : tu gagnes la plupart des duels en side lane.</li>
+</ul>
+</div>
+<div>
+<h3>Combos</h3>
+<div class="combo">
+<div class="card"><div class="keys">W → Q</div><p>Lance W puis Q tout de suite : plus rapide que Q puis W, l'ennemi a moins le temps de réagir.</p></div>
+<div class="card"><div class="keys">Q3 + Flash</div><p>Pendant le dash du Q3, Flash pour arriver sur la cible. La projection part de l'endroit où tu atterris. Idéal pour surprendre.</p></div>
+<div class="card"><div class="keys">E → Q3 → R → W → AA</div><p>All-in complet. Le retour du E te sort du combat quand l'ennemi riposte.</p></div>
+<div class="card"><div class="keys">R puis Q3</div><p>Lance ton Q3 juste quand ils retombent du R : ils restent en l'air plus longtemps.</p></div>
+</div>
+<h3>Runes de base</h3>
+<p>Précision : Tempo mortel (Lethal Tempo), Absorption de vie, Légende : alacrité, Baroud d'honneur. Volonté : Second souffle + Surcroissance. Fragments : vitesse d'attaque, adaptatif, PV évolutifs. C'est la page la plus jouée en Émeraude+. Ordre des sorts : Q > E > W.</p>
+<h3>Erreurs typiques en Silver</h3>
+<ul>
+<li>Lancer E pour engager, puis rester sur place quand le retour arrive : tu te retrouves seul au milieu.</li>
+<li>Gaspiller le Q3 sur les sbires alors que l'ennemi peut t'engager.</li>
+<li>R sur un seul tank en plein milieu de son équipe.</li>
+<li>Oublier que la vitesse d'attaque réduit le temps de recharge du Q : les Jambières du berserker tôt, c'est important.</li>
+</ul>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+<section data-v="loan">
+<div class="pick" id="pick-jgl"></div>
+<div class="subnav"><button data-ls="build" aria-pressed="true">Build et plan de cette game</button><button data-ls="mu" aria-pressed="false">Guide des match-ups</button></div>
+<div class="lsec" data-lsec="build"><div id="jgout"></div></div>
+<div class="lsec" data-lsec="mu" style="display:none"><div id="mujgl"></div></div>
+</section>
+</main>
+<footer>
+<p>Sources : op.gg (Émeraude+) pour <a href="https://op.gg/lol/champions/yone/build/mid">Yone</a>, <a href="https://op.gg/lol/champions/yasuo/counters/mid">Yasuo</a>, <a href="https://op.gg/lol/champions/masteryi/build/jungle">Maître Yi</a>, <a href="https://op.gg/lol/champions/amumu/build/jungle">Amumu</a>, <a href="https://op.gg/lol/champions/veigar/build/mid">Veigar</a>, <a href="https://op.gg/lol/champions/mel/build/mid">Mel</a> et leurs pages de match-ups ; <a href="https://www.skill-capped.com/lol/guides/builds/yone/mid">Skill Capped</a>, <a href="https://mobalytics.gg/lol/champions/amumu/build">Mobalytics</a>, <a href="https://jungler.gg/champions/master-yi/">jungler.gg</a>. Les stats de match-ups de Maître Yi datent du patch 26.19. Les plans de lane, d'invade, de gank et le déroulé de partie sont une synthèse à partir des kits et des stats.</p>
+</footer>
+<script>
+{
+const RAW="Aatrox|D|fhx;Ahri|P|ac;Akali|P|a;Akshan|D|ma;Alistar|P|tcx;Ambessa|D|fx;Amumu|P|tcx;Anivia|P|cp;Annie|P|ac;Aphelios|D|m;Ashe|D|mcp;Aurelion Sol|P|p;Aurora|P|ac;Azir|P|pc;Bard|P|ec;Bel'Veth|D|f;Blitzcrank|P|tcx;Brand|P|pc;Braum|D|tce;Briar|D|fhx;Caitlyn|D|mp;Camille|D|fxc;Cassiopeia|P|c;Cho'Gath|P|tc;Corki|X|p;Darius|D|f;Diana|P|ax;Dr. Mundo|D|th;Draven|D|m;Ekko|P|ac;Elise|P|ac;Evelynn|P|a;Ezreal|D|p;Fiddlesticks|P|ch;Fiora|D|fh;Fizz|P|a;Galio|P|tcx;Gangplank|D|p;Garen|D|f;Gnar|D|ftc;Gragas|P|tcx;Graves|D|mf;Gwen|P|fh;Hecarim|D|fxc;Heimerdinger|P|pc;Hwei|P|pc;Illaoi|D|fh;Irelia|D|fc;Ivern|P|e;Janna|P|ec;Jarvan IV|D|fxc;Jax|X|f;Jayce|D|p;Jhin|D|mpc;Jinx|D|m;K'Sante|D|tc;Kai'Sa|X|ma;Kalista|D|mc;Karma|P|ep;Karthus|P|p;Kassadin|P|a;Katarina|P|a;Kayle|X|m;Kayn|D|afh;Kennen|P|cx;Kha'Zix|D|a;Kindred|D|m;Kled|D|fx;Kog'Maw|X|m;LeBlanc|P|ac;Lee Sin|D|afx;Leona|P|tcx;Lillia|P|c;Lissandra|P|cx;Locke|P|ah;Lucian|D|m;Lulu|P|ec;Lux|P|pc;Malphite|P|txc;Malzahar|P|sc;Maokai|P|tc;Master Yi|D|mh;Mel|P|pc;Milio|P|eh;Miss Fortune|D|m;Mordekaiser|P|f;Morgana|P|ce;Naafiri|D|a;Nami|P|ech;Nasus|D|ft;Nautilus|P|tcx;Neeko|P|cx;Nidalee|P|ap;Nilah|D|mf;Nocturne|D|ax;Nunu & Willump|P|tcx;Olaf|D|f;Orianna|P|ce;Ornn|P|tcx;Pantheon|D|ac;Poppy|D|tc;Pyke|D|ac;Qiyana|D|ac;Quinn|D|m;Rakan|P|ecx;Rammus|P|tcx;Rek'Sai|D|fx;Rell|P|tcx;Renata Glasc|P|ec;Renekton|D|fc;Rengar|D|a;Riven|D|fc;Rumble|P|f;Ryze|P|f;Samira|D|ma;Sejuani|P|tcx;Senna|D|mep;Seraphine|P|ecp;Sett|D|fc;Shaco|D|a;Shen|D|tc;Shyvana|X|f;Singed|P|t;Sion|D|tcx;Sivir|D|m;Skarner|D|tsx;Smolder|D|mp;Sona|P|ehc;Soraka|P|eh;Swain|P|fhc;Sylas|P|ahc;Syndra|P|ac;Tahm Kench|P|tch;Taliyah|P|pc;Talon|D|a;Taric|P|etc;Teemo|P|p;Thresh|P|ec;Tristana|D|ma;Trundle|D|fh;Tryndamere|D|f;Twisted Fate|P|cp;Twitch|D|m;Udyr|X|f;Urgot|D|fs;Varus|D|mpc;Vayne|D|m;Veigar|P|ac;Vel'Koz|P|pc;Vex|P|ac;Vi|D|xc;Viego|D|ah;Viktor|P|pc;Vladimir|P|h;Volibear|X|fx;Warwick|D|fhs;Wukong|D|fxc;Xayah|D|mc;Xerath|P|pc;Xin Zhao|D|fx;Yasuo|D|f;Yone|X|f;Yorick|D|f;Yuumi|P|eh;Yunara|D|m;Zaahen|D|fhx;Zac|P|tcx;Zed|D|a;Zeri|D|m;Ziggs|P|p;Zilean|P|e;Zoe|P|pc;Zyra|P|pc";
+const CH={};RAW.split(";").forEach(s=>{const[n,d,t]=s.split("|");CH[n]={n,d,t}});
+const NAMES=Object.keys(CH).sort((a,b)=>a.localeCompare(b,"fr"));
+const IT={
+zerk:{n:"Berserker's Greaves",s:"Berserker",c:"b",w:"La vitesse d'attaque réduit le temps de recharge de ton Q et de ton W. À acheter tôt."},
+merc:{n:"Mercury's Treads",s:"Mercure",c:"b",w:"Résistance magique + ténacité : tes contrôles subis durent moins longtemps."},
+steel:{n:"Plated Steelcaps",s:"Steelcaps",c:"b",w:"Armure + réduction des dégâts des attaques de base."},
+sbow:{n:"Immortal Shieldbow",s:"Shieldbow",c:"o",w:"Dégâts + 25 % de critique, et un bouclier (Lifeline) quand tu passes sous 30 % de PV. Ton meilleur objet contre le burst."},
+ie:{n:"Infinity Edge",s:"IE",c:"o",w:"Avec le Shieldbow, ton passif double ta chance de critique : tu atteins 100 %. C'est ton plus gros pic."},
+botrk:{n:"Blade of the Ruined King",s:"BotRK",c:"o",w:"Dégâts en % des PV actuels + vol de vie : fait fondre les cibles avec beaucoup de PV et te donne du sustain."},
+ldr:{n:"Lord Dominik's Regards",s:"LDR",c:"o",w:"Pénétration d'armure + critique : indispensable quand ils empilent l'armure."},
+mr:{n:"Mortal Reminder",s:"Mortal R.",c:"o",w:"Blessures graves (réduit leurs soins) + pénétration d'armure, sans perdre de critique."},
+bt:{n:"Bloodthirster",s:"BT",c:"o",w:"Gros dégâts + vol de vie et bouclier de surplus de soin. À prendre quand tu es devant."},
+dd:{n:"Death's Dance",s:"DD",c:"d",w:"Armure + AD : une partie des dégâts subis est étalée dans le temps et effacée si tu participes à un kill. Excellent contre le burst AD."},
+wits:{n:"Wit's End",s:"Wit's End",c:"d",w:"Résistance magique + vitesse d'attaque + dégâts magiques à l'impact : la réponse de Yone aux menaces AP."},
+ga:{n:"Guardian Angel",s:"GA",c:"d",w:"Te ressuscite une fois. Contre les assassins, ça les force à te tuer deux fois."},
+mercs:{n:"Mercurial Scimitar",s:"Mercurial",c:"d",w:"Son actif annule tous les contrôles, y compris les suppressions (Malzahar, Skarner, Warwick, Urgot)."},
+jak:{n:"Jak'Sho, The Protean",s:"Jak'Sho",c:"d",w:"Armure + RM qui augmentent pendant le combat : bon contre les compos mixtes AD/AP ou à longue portée."},
+};
+Object.assign(IT,{
+kraken:{n:"Kraken Slayer",s:"Kraken",c:"o",w:"Toutes les 3 attaques, un coup bonus qui fait plus mal aux cibles blessées. Le premier objet de Yi dans presque toutes les parties."},
+coll:{n:"The Collector",s:"Collector",c:"o",w:"Létalité + critique : achève automatiquement les cibles à très bas PV. Idéal contre les compos fragiles."},
+guinsoo:{n:"Guinsoo's Rageblade",s:"Guinsoo",c:"o",w:"Effets à l'impact renforcés : avec ton passif (double frappe), tu fais fondre les cibles avec beaucoup de PV."},
+hex:{n:"Experimental Hexplate",s:"Hexplate",c:"o",w:"AD, vitesse d'attaque et PV. Après ton R, il te donne encore plus de vitesse."},
+liand:{n:"Liandry's Torment",s:"Liandry's",c:"o",w:"Brûlure en % des PV max sur tous les ennemis que tu touches : tes dégâts de zone font mal même aux tanks."},
+sunf:{n:"Sunfire Aegis",s:"Sunfire",c:"d",w:"PV + armure, avec une aura qui brûle autour de toi : accélère ton clear et tient l'AD."},
+abys:{n:"Abyssal Mask",s:"Abyssal",c:"d",w:"PV + RM, et réduit la résistance magique des ennemis autour de toi. Tes sorts en profitent, et les attaques magiques de Yone aussi."},
+thorn:{n:"Thornmail",s:"Thornmail",c:"d",w:"Armure + renvoi de dégâts et blessures graves sur ceux qui te frappent."},
+frozen:{n:"Frozen Heart",s:"Frozen Heart",c:"d",w:"Armure + mana, ralentit la vitesse d'attaque des ennemis proches : contre les tireurs et les Maître Yi adverses."},
+kaenic:{n:"Kaenic Rookern",s:"Kaenic",c:"d",w:"PV + RM, et un bouclier anti-magie qui absorbe un gros burst AP."},
+rand:{n:"Randuin's Omen",s:"Randuin's",c:"d",w:"PV + armure, réduit les dégâts des coups critiques."},
+sorc:{n:"Sorcerer's Shoes",s:"Sorcier",c:"b",w:"Pénétration magique : plus de dégâts sur tout le monde."},
+luden:{n:"Luden's Echo",s:"Luden's",c:"o",w:"Burst + mana, avec des dégâts bonus qui rebondissent sur la cible."},
+storm:{n:"Stormsurge",s:"Stormsurge",c:"o",w:"Burst rapide : une décharge bonus quand tu infliges beaucoup de dégâts d'un coup."},
+rab:{n:"Rabadon's Deathcap",s:"Rabadon",c:"o",w:"Multiplie ton AP : ton plus gros pic de dégâts."},
+roa:{n:"Rod of Ages",s:"RoA",c:"o",w:"PV, mana et AP qui montent avec le temps : solide en lane difficile."},
+seraph:{n:"Seraph's Embrace",s:"Seraph's",c:"o",w:"Mana + bouclier quand tu passes à bas PV."},
+sfl:{n:"Shadowflame",s:"Shadowflame",c:"o",w:"Pénétration magique, et plus de dégâts sur les cibles à bas PV."},
+zhon:{n:"Zhonya's Hourglass",s:"Zhonya",c:"d",w:"Actif : 2,5 s invulnérable. La réponse aux assassins et aux engages."},
+void:{n:"Void Staff",s:"Void Staff",c:"o",w:"% de pénétration magique contre ceux qui empilent la RM."},
+bans:{n:"Banshee's Veil",s:"Banshee",c:"d",w:"Bouclier qui bloque le prochain sort ennemi."},
+torch:{n:"Blackfire Torch",s:"Torch",c:"o",w:"Brûlure, et plus d'AP pour chaque ennemi qui brûle."},
+});
+const M=[
+{n:"Vex",wr:43.25,d:5,t:"Mage AP, anti-dash",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Ton pire match-up. Chaque dash que tu fais (Q3, R) te marque : elle t'inflige plus de dégâts et récupère plus vite sa peur. Tu joues pour scale, pas pour la gagner.",
+l1:"Farm au Q à distance. N'engage pas : elle gagne largement les niveaux 1-2 (environ 3 niveaux 2 sur 4 sont pour elle).",
+l3:"Repère la brume noire autour d'elle : sa prochaine compétence fait peur. Sans brume, tu peux échanger brièvement avec Q1/Q2 + W, sans dasher.",
+l6:"Son R la fait dasher sur toi, et il se relance si tu meurs. Reste au-dessus de 60 % de PV. Ne R que si tu es sûr du kill et que sa peur n'est pas chargée.",
+mg:"Elle roam avec son R. Pousse et suis-la en TP ou à pied. En teamfight, entre après qu'elle a utilisé sa peur (son W ou un sort chargé).",
+cd:"La brume noire (peur prête) et son W (bouclier + zone).",
+win:"À 2 objets avec des Mercury's : tu tiens son burst et tu la tues en side lane quand elle est seule.",
+it:"Mercury's Treads + Wit's End tôt. Guardian Angel si elle est feed."},
+{n:"Annie",wr:43.75,d:5,t:"Mage AP burst",st:"shield",su:"tp",k:"lt",r2:"bp",
+tl:"Tout tourne autour de son étourdissement passif : tous les 4 sorts, le suivant étourdit. Quand l'aura blanche est visible autour d'elle, ne t'approche pas.",
+l1:"Elle te touche avec Q (ciblé, impossible à esquiver). Échange court au Q quand elle vient de dépenser son étourdissement.",
+l3:"Elle charge son étourdissement avec E (bouclier) sans rien dépenser. Compte ses sorts. Fenêtre : juste après qu'elle a étourdi un sbire ou toi.",
+l6:"Danger max : Flash + R (Tibbers) qui étourdit en zone = mort assurée à mi-vie. Reste hors de portée Flash + R quand l'étourdissement est prêt.",
+mg:"Ne fais jamais le premier pas en teamfight face à elle. Laisse-la dépenser Tibbers sur quelqu'un d'autre.",
+cd:"Le compteur de son passif (aura blanche) et son R.",
+win:"Quand son étourdissement est utilisé, elle n'a plus aucun moyen de fuir : c'est ta fenêtre pour un all-in.",
+it:"Mercury's Treads, Wit's End en 3e, Guardian Angel en 4e. Plaques osseuses en secondaire."},
+{n:"Brand",wr:44.31,d:4,t:"Mage AP burst/poke",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Il te met le feu (3 cumuls = explosion). Son Q étourdit si tu brûles déjà. Esquive le Q, puis all-in.",
+l1:"Ne reste pas derrière tes sbires : son W et son E rebondissent sur eux. Farm de loin au Q.",
+l3:"Fenêtre : Q raté ou en recharge. Il n'a aucun dash : E → Q3 → W, puis retour du E avant son combo.",
+l6:"Son R rebondit sur les cibles proches. En 1v1, il fait beaucoup de dégâts si tu es déjà en feu.",
+mg:"Très fort en teamfight groupé. Prends-le de flanc, il est lent et sans fuite.",
+cd:"Son Q (étourdissement) et son passif (3 cumuls).",
+win:"Dès que tu as Shieldbow, ses dégâts en zone ne te one-shot plus, et tu le gagnes au contact.",
+it:"Wit's End en 3e. Second souffle et Jeu de jambes pour tenir la lane."},
+{n:"Vladimir",wr:44.92,d:5,t:"Mage AP sustain",st:"bow",su:"ign",k:"lt",r2:"sw",
+tl:"Il se soigne en boucle et son W (la mare de sang) le rend intouchable : il esquive ton Q3 et ton R. Punis-le tôt, il scale plus que toi.",
+l1:"Il est faible : agresse aux niveaux 1-3. Chaque Q chargé (barre pleine) le soigne fort, garde tes PV au-dessus des siens.",
+l3:"Le bon moment : quand il a utilisé son W (environ 20 s de recharge au début). Sans mare de sang, il ne peut plus fuir.",
+l6:"Son R augmente les dégâts qu'il subit puis le soigne. Ne R jamais sur lui quand il a son W disponible.",
+mg:"Il devient très fort à partir de 2-3 objets. Prends ton avance tôt et va aider les autres lanes.",
+cd:"Son W (mare de sang) et son Q chargé.",
+win:"Avant son 2e objet, s'il a utilisé son W. Après, seulement si tu es largement devant.",
+it:"Executioner's Calling dès le premier retour, puis Mortal Reminder en 3e."},
+{n:"Lissandra",wr:45.62,d:5,t:"Mage AP contrôle",st:"shield",su:"tp",k:"lt",r2:"bp",
+tl:"Elle te bloque dès que tu arrives au contact : W immobilise autour d'elle, R (ciblé) te gèle. Yone est un champion de mêlée qui dash : elle est faite pour le contrer.",
+l1:"Elle pousse et te poke au Q. Farm et respecte : tu ne gagnes pas les échanges courts.",
+l3:"Fenêtre : W en recharge. Avant ça, ton dash finit dans son W et tu prends le combo complet.",
+l6:"Son R peut te geler (impossible à esquiver) ou la rendre intouchable. N'engage pas si elle a W + R.",
+mg:"Elle engage avec E (téléportation) + R. Reste groupé derrière ta frontline et punis-la après son engage.",
+cd:"Son W (immobilisation autour d'elle) et son R.",
+win:"Quand elle a utilisé W et R. En side lane avec 2 objets, elle ne peut pas te tuer seule.",
+it:"Mercury's Treads. Inébranlable (Unflinching) si son équipe a d'autres contrôles."},
+{n:"Lux",wr:46.21,d:4,t:"Mage AP poke",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Elle poke de très loin. Son Q immobilise. Sans Q, elle est sans défense.",
+l1:"Bouge sans arrêt, ne marche jamais en ligne droite vers elle. Farm au Q.",
+l3:"Elle rate son Q : E → Q3 → W tout de suite. Elle n'a aucun dash, seulement son bouclier W.",
+l6:"Son R tire très loin. Garde tes PV au-dessus du seuil Q + E + R.",
+mg:"Elle poke avant les combats. Entre de flanc ou force le combat dès qu'elle rate son Q.",
+cd:"Son Q (immobilisation).",
+win:"À chaque Q raté. À 2 objets, elle ne survit pas à un all-in.",
+it:"Wit's End en 3e. Jeu de jambes + Second souffle pour tenir la lane."},
+{n:"Ahri",wr:46.36,d:4,t:"Mage AP mobile",st:"shield",su:"tp",k:"lt",r2:"bp",
+tl:"Son charme (E) décide tout. Elle n'a pas de dash avant le niveau 6 : c'est ta fenêtre.",
+l1:"Échange avec ton Q3 (projection). Attention à son Q quand elle farm : l'aller-retour fait mal.",
+l3:"Avant le 6, tue-la quand son E est en recharge. Approche avec ton E : son bonus de vitesse t'aide à esquiver le charme.",
+l6:"Son R lui donne 3 dashs : elle fuit ou te poursuit. Pas d'all-in quand elle a E + R.",
+mg:"Elle roam beaucoup avec son R. Ping et pousse. En teamfight, son charme peut t'isoler : reste hors de portée tant qu'il n'est pas utilisé.",
+cd:"Son E (charme) et son R (3 dashs).",
+win:"Avant le niveau 6, E en recharge. Après, attends qu'elle gâche son charme.",
+it:"Wit's End si elle est feed. Mercury's si son équipe a d'autres contrôles."},
+{n:"Katarina",wr:46.71,d:4,t:"Assassin AP",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Elle tue en ramassant ses dagues au sol. Ne reste jamais près d'une dague. Ton Q3 et ton R coupent son ult.",
+l1:"Elle est faible avant le niveau 3. Agresse quand elle vient ramasser une dague près de toi.",
+l3:"Son E (téléportation) est sa sortie. Quand elle l'a utilisé pour engager, tout ton combo + Fatigue.",
+l6:"Elle canalise son R immobile. Q3 ou R dessus = ult annulée. Garde un Q3 chargé dès qu'elle peut faire un reset.",
+mg:"Elle cherche les resets en teamfight. Reste près de ton équipe, garde Q3/R pour couper son ult.",
+cd:"Son E (téléportation) et son R.",
+win:"Son R annulé = elle est morte. Avec Shieldbow, son burst ne te tue plus.",
+it:"Wit's End en 3e, Guardian Angel si elle est feed. Fatigue sur elle dès qu'elle lance son R."},
+{n:"Kayle",wr:46.91,d:3,t:"Scaling AP/AD",st:"bow",su:"ign",k:"lt",r2:"sw",
+tl:"Elle est très faible tôt et devient un monstre en late game. Gagne avant le niveau 11, finis avant le 16.",
+l1:"Elle est en mêlée jusqu'au niveau 6. All-in dès le niveau 2-3, elle n'a pas de fuite.",
+l3:"Prends les plaques de tour. Chaque niveau qu'elle prend en retard t'arrange.",
+l6:"Son R rend une cible invulnérable : garde ton burst jusqu'à la fin de son R.",
+mg:"Au niveau 11, ses attaques font des dégâts en zone. Pousse ton avantage sur la carte avant.",
+cd:"Son R (invulnérabilité) et son W (vitesse + soin).",
+win:"Tout le début de partie. Après son 16, ne la combats plus seule.",
+it:"Wit's End. Ferme la game tôt."},
+{n:"LeBlanc",wr:46.94,d:4,t:"Assassin AP",st:"shield",su:"exh",k:"lt",r2:"bp",
+tl:"Très forte niveaux 2-3. Son W (dash avec retour) est son entrée ET sa sortie. Sa chaîne (E) immobilise si tu restes près d'elle.",
+l1:"Elle gagne le niveau 2. Ne te prends pas son combo Q + W gratuitement : reste derrière tes sbires.",
+l3:"Quand sa chaîne t'attrape, éloigne-toi vite. Fenêtre : W en recharge, elle ne peut plus fuir.",
+l6:"Son R copie un sort : double burst. Garde tes PV hauts et garde ton W pour son combo.",
+mg:"Elle roam et cherche des cibles isolées. Ne farme pas seul une side lane sans ward.",
+cd:"Son W (dash/retour) et son E (chaîne).",
+win:"Dès Shieldbow : son burst ne te tue plus, et elle perd l'échange long.",
+it:"Mercury's Treads, Wit's End en 3e. Plaques osseuses en secondaire."},
+{n:"Aurora",wr:47.14,d:4,t:"Mage AP mobile",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Mobile et difficile à attraper : son W la fait sauter et la rend invisible. Elle te ralentit et te repousse avec son E.",
+l1:"Ne la poursuis pas dans ses sorts. Farm et échange court quand elle gâche son Q.",
+l3:"Fenêtre : W utilisé, elle n'a plus de fuite. Engage alors avec E → Q3.",
+l6:"Évite de combattre dans sa zone d'ulti, elle y a l'avantage.",
+mg:"Son ult change le terrain d'un combat : ne te bats pas à l'intérieur.",
+cd:"Son W (saut + invisibilité) et son E.",
+win:"Quand son W est en recharge. À 2 objets, elle ne gagne plus un all-in.",
+it:"Wit's End si elle est feed."},
+{n:"Twisted Fate",wr:47.25,d:3,t:"Mage AP roam",st:"bow",su:"tp",k:"lt",r2:"sw",
+tl:"Faible en 1v1, mais très fort sur la carte avec son R (téléportation globale). La carte jaune étourdit.",
+l1:"Agresse : il gagne mal les échanges au contact. Attention à la carte jaune (cercle doré au-dessus de lui).",
+l3:"Engage quand il vient de choisir une carte rouge ou bleue : il n'a plus d'étourdissement pour un moment.",
+l6:"Il va roam. Pousse ta vague à chaque fois et ping. Ton TP permet de le suivre.",
+mg:"Punis chaque roam en prenant des plaques ou des objectifs. Seul en side lane, il est mort.",
+cd:"Son W (carte jaune) et son R.",
+win:"Tout le temps en 1v1. Ton vrai combat, c'est de suivre ses roams.",
+it:"Build standard."},
+{n:"Swain",wr:48.08,d:3,t:"Mage AP drain",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Son E t'immobilise et t'attire. Son R draine ta vie en continu. Ne fais pas de combat long contre lui à partir du niveau 6.",
+l1:"Esquive son E. Échanges courts.",
+l3:"Fenêtre : E en recharge. Il est lent et sans dash.",
+l6:"En R, il se soigne beaucoup : évite le combat long, ou recule et reviens quand le R est fini.",
+mg:"Fort en teamfight serré. Isole-le de flanc.",
+cd:"Son E (immobilisation) et son R.",
+win:"Quand son E est raté. Anti-heal dès qu'il commence à te tenir tête.",
+it:"Executioner's Calling tôt, puis Mortal Reminder."},
+{n:"Akali",wr:48.10,d:4,t:"Assassin AP",st:"shield",su:"exh",k:"lt",r2:"bp",
+tl:"Son W (le nuage) la rend invisible. Hors du nuage, elle est vulnérable. Tes sorts de zone (W, Q3, R) touchent quand même dedans.",
+l1:"Elle farm avec son Q et son énergie. Échange quand elle n'a plus d'énergie.",
+l3:"Fenêtre : nuage en recharge (environ 20 s au début). Joue un échange avec Fatigue si elle all-in.",
+l6:"Son R (double dash) achève à bas PV. Reste au-dessus de 50 % de PV.",
+mg:"Une Control Ward dans ton brush de lane. Ne fais pas de side lane seul quand elle est invisible sur la carte.",
+cd:"Son W (nuage) et son E (shuriken + dash).",
+win:"Shieldbow + Wit's End : son burst ne passe plus.",
+it:"Wit's End en 3e, Guardian Angel si elle est feed."},
+{n:"Pantheon",wr:48.24,d:4,t:"Combattant AD",st:"shield",su:"exh",k:"lt",r2:"bp",
+tl:"Très fort tôt, il s'essouffle en late game. Son W (étourdissement ciblé) ne s'esquive pas, et son E bloque tous les dégâts de face.",
+l1:"Il gagne les niveaux 1-3. Pas d'échange : farm et laisse-le pousser.",
+l3:"Ne frappe pas dans son bouclier (E) : attends qu'il se termine. Il a un sort renforcé tous les 5 cumuls, échange quand il vient de l'utiliser.",
+l6:"Son R lui permet de roam partout. Ping dès qu'il disparaît.",
+mg:"Après 2 objets, c'est toi le plus fort. Prends les duels en side lane.",
+cd:"Son W (étourdissement) et son E (bouclier).",
+win:"À partir du 2e objet (Shieldbow + IE). Avant, survis.",
+it:"Death's Dance en 3e. Plated Steelcaps s'il est feed."},
+{n:"Zoe",wr:48.49,d:4,t:"Mage AP poke",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Son E (bulle) t'endort, même à travers les murs, et son Q fait double dégâts sur une cible endormie. Sans bulle, elle est fragile.",
+l1:"Reste derrière tes sbires, ils bloquent la bulle. Farm au Q.",
+l3:"Fenêtre : bulle ratée ou en recharge. All-in : son R la fait revenir à sa position, finis-la avec Q3.",
+l6:"Elle te one-shot si tu t'endors à mi-vie. Reste haut en PV.",
+mg:"Elle poke de très loin. Entre par le côté, pas de face.",
+cd:"Son E (bulle) et son R (retour).",
+win:"Bulle ratée = elle est morte au contact.",
+it:"Mercury's Treads, Wit's End."},
+{n:"Fizz",wr:48.65,d:4,t:"Assassin AP",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Son E (perche) le rend intouchable : il esquive ton Q3 et ton R. Fais-lui gâcher son E, puis all-in.",
+l1:"Faible niveaux 1-2. Agresse en Q.",
+l3:"Ne lance jamais ton combo pendant qu'il a son E. Attends qu'il l'utilise pour engager, puis Fatigue + combo.",
+l6:"Son R (requin) projette en l'air et fait très mal. Recule hors de la zone avant l'impact.",
+mg:"Il cherche les cibles isolées. Reste groupé, garde ton W pour son combo.",
+cd:"Son E (perche) et son R.",
+win:"E en recharge = il ne peut plus fuir.",
+it:"Wit's End en 3e, Guardian Angel s'il est feed."},
+{n:"Vel'Koz",wr:48.84,d:3,t:"Mage AP poke",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Poke à longue portée, avec des dégâts bruts sur 3 cumuls. Son E projette en l'air, c'est son seul outil défensif.",
+l1:"Esquive son Q (il se divise). Farm.",
+l3:"Fenêtre : E utilisé. Il est lent et sans dash.",
+l6:"Son R est un laser canalisé : un Q3 ou un R l'interrompt.",
+mg:"Mange-le de flanc. Ne reste pas dans sa portée de poke.",
+cd:"Son E (projection) et son R.",
+win:"Dès que tu arrives au contact sans son E.",
+it:"Wit's End."},
+{n:"Taliyah",wr:48.85,d:4,t:"Mage AP contrôle",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Piège clé : dasher à travers son champ de rochers (E) t'étourdit et fait mal. Ton Q3, ton E et ton R deviennent dangereux pour toi.",
+l1:"Elle pousse et poke. Farm.",
+l3:"Ne dash jamais dans ses rochers. Attends qu'ils disparaissent, puis engage. Attention à son W (projection).",
+l6:"Elle roam avec son mur (R). Ping et pousse.",
+mg:"Mobile sur la carte. En combat, contourne ses rochers.",
+cd:"Son E (rochers) et son W (projection).",
+win:"Quand son E est en recharge. À 2 objets, tu la tues au contact.",
+it:"Wit's End."},
+{n:"Anivia",wr:49.01,d:4,t:"Mage AP contrôle",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Son mur (W) coupe tes engages, son Q étourdit, et son œuf la ressuscite. Il faut la tuer deux fois.",
+l1:"Esquive son Q. Elle n'aime pas les échanges au contact niveaux 1-3.",
+l3:"Fenêtre : Q en recharge. Engage, mais attention au mur qui te bloque.",
+l6:"Son R ralentit en zone : ne combats pas dedans.",
+mg:"Quand elle est en œuf, tape-le tout de suite : il casse vite avec tes attaques.",
+cd:"Son Q (étourdissement), son W (mur) et son passif (œuf).",
+win:"Q raté, et sans œuf disponible.",
+it:"Wit's End."},
+{n:"Hwei",wr:49.08,d:4,t:"Mage AP poke",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Il a énormément de sorts à longue portée, dont une peur et une immobilisation (ses sorts E). Quand il les a utilisés, il est vulnérable.",
+l1:"Farm, ne reste pas immobile.",
+l3:"Fenêtre : il vient de gâcher sa peur ou son immobilisation. Il n'a aucun dash.",
+l6:"Son R fait mal en zone. Reste en mouvement.",
+mg:"Entre de flanc après son contrôle.",
+cd:"Ses sorts E (peur/immobilisation).",
+win:"Au contact sans son contrôle.",
+it:"Wit's End."},
+{n:"Akshan",wr:49.26,d:4,t:"Tireur AD mobile",st:"shield",su:"exh",k:"lt",r2:"sw",
+tl:"Il te poke à distance, avec un bouclier passif et un grappin (E) pour fuir. Gâche-lui son E, puis engage.",
+l1:"Esquive son Q (boomerang). Ne fais pas d'échange long à distance.",
+l3:"Fenêtre : E utilisé. All-in avec Fatigue.",
+l6:"Son R tire et achève à bas PV. Ne reste pas à mi-vie dans sa vision.",
+mg:"Il roam et ressuscite ses alliés. Garde les yeux sur lui.",
+cd:"Son E (grappin) et son W (camouflage).",
+win:"E en recharge. Au contact, tu le gagnes.",
+it:"Death's Dance. Plated Steelcaps s'il est feed."},
+{n:"Galio",wr:49.46,d:3,t:"Tank AP",st:"bow",su:"tp",k:"lt",r2:"sw",
+tl:"Il est résistant à la magie (passif bouclier), mais tes dégâts sont à moitié physiques. Il provoque (W) et engage avec E.",
+l1:"Lane calme. Farm et échange court.",
+l3:"Ne t'approche pas quand il charge son W (provocation).",
+l6:"Son R le fait sauter vers ses alliés partout sur la carte. Ping dès qu'il le lance.",
+mg:"Il protège ses carries. Contourne-le.",
+cd:"Son W (provocation) et son R.",
+win:"En duel avec BotRK.",
+it:"BotRK si son équipe a d'autres tanks."},
+{n:"Ekko",wr:49.53,d:4,t:"Assassin AP",st:"shield",su:"exh",k:"lt",r2:"bp",
+tl:"Son W pose une zone qui étourdit après un délai : n'entre pas dedans. Son R le ramène en arrière et le soigne.",
+l1:"Il gagne les échanges courts avec son passif (3 coups). Ne prends pas ses 3 coups gratuits.",
+l3:"Fenêtre : E (dash) utilisé. Fatigue + combo.",
+l6:"Après son R, il n'a plus de fuite. Attends qu'il l'utilise, puis finis-le.",
+mg:"Il cherche les cibles isolées. Groupe-toi.",
+cd:"Son W (étourdissement), son E (dash) et son R (retour).",
+win:"Quand R et E sont utilisés.",
+it:"Wit's End, Mercury's s'il est feed."},
+{n:"Irelia",wr:49.73,d:4,t:"Combattant AD",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Avec 4 cumuls de passif, elle est très forte. Sans cumuls, elle est faible. Son Q se relance sur les sbires marqués ou tués.",
+l1:"Ne combats pas quand ses cumuls sont pleins. Tape-la quand ils sont retombés.",
+l3:"Esquive son E (étourdissement entre ses deux lames). Fatigue dès qu'elle all-in.",
+l6:"Son R ralentit et marque. Évite le combat dans les sbires bas en PV : elle peut dasher dessus.",
+mg:"Duel serré. Avec Death's Dance, tu tiens le coup.",
+cd:"Son E (étourdissement) et ses cumuls de passif.",
+win:"Quand elle n'a plus ses cumuls et que son E est raté.",
+it:"Death's Dance en 3e, Plated Steelcaps si elle est feed."},
+{n:"Ziggs",wr:49.76,d:3,t:"Mage AP poke",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Il pousse et poke. Son W le fait sauter : c'est sa seule fuite.",
+l1:"Farm. Il va te poke et prendre ta tour, accepte de perdre un peu de vague.",
+l3:"Fenêtre : W utilisé. Il est très fragile.",
+l6:"Son R tire très loin. Garde tes PV hauts.",
+mg:"Il casse les tours. Défends tes tours et punis-le de flanc.",
+cd:"Son W (saut).",
+win:"Au contact, il meurt.",
+it:"Wit's End."},
+{n:"Riven",wr:49.89,d:3,t:"Combattant AD",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Duel de mêlée. Elle enchaîne ses sorts vite. Son E (bouclier) absorbe ton échange.",
+l1:"Combat équilibré. Attends qu'elle gâche son E avant de lancer ton combo.",
+l3:"Son W étourdit autour d'elle : ne reste pas collé à elle quand il est prêt.",
+l6:"Son R lui donne plus de dégâts et une vague qui achève. Garde ton W pour son burst.",
+mg:"Death's Dance, et tu prends l'avantage dans les duels longs.",
+cd:"Son E (bouclier) et son W (étourdissement).",
+win:"Bouclier utilisé.",
+it:"Death's Dance, Plated Steelcaps si elle est feed."},
+{n:"Syndra",wr:50.53,d:3,t:"Mage AP burst",st:"shield",su:"tp",k:"lt",r2:"bp",
+tl:"Son E repousse ses sphères et étourdit. Son R fait plus mal quand elle a beaucoup de sphères au sol.",
+l1:"Esquive son E. Farm.",
+l3:"Fenêtre : E en recharge, elle n'a aucun dash.",
+l6:"Son R peut te one-shot à mi-vie si elle a beaucoup de sphères. Reste haut en PV.",
+mg:"Elle punit les engages de face. Entre de flanc.",
+cd:"Son E (étourdissement) et son R.",
+win:"E raté.",
+it:"Wit's End, Guardian Angel si elle est feed."},
+{n:"Zed",wr:50.53,d:4,t:"Assassin AD",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Son W (ombre) lui sert à engager ET à fuir. W en recharge (au début, environ 20 s) = il est vulnérable.",
+l1:"Il pousse et te poke au Q. Farm, et ne laisse pas l'ombre + Q te toucher deux fois.",
+l3:"Fenêtre : il lance W pour te poke. Pendant 20 secondes, il ne peut plus fuir : engage avec Fatigue.",
+l6:"Son R marque et fait exploser les dégâts après 3 secondes. Garde ton W (bouclier) pour ce moment.",
+mg:"Il roam et cherche les cibles isolées. Ne fais pas de side lane sans ward.",
+cd:"Son W (ombre) et son R.",
+win:"W utilisé. Avec Death's Dance, son burst ne passe plus.",
+it:"Death's Dance en 3e (en 2e s'il est très feed). Guardian Angel."},
+{n:"Xerath",wr:50.54,d:3,t:"Mage AP artillerie",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Poke à très longue portée, mais aucun dash. Son E (orbe) étourdit.",
+l1:"Farm en bougeant. Ne reste pas immobile.",
+l3:"Fenêtre : E raté. Il est mort si tu arrives au contact.",
+l6:"Il tire son R de loin. Ton R et ton E l'atteignent quand il ultime.",
+mg:"Il poke avant les combats. Flanc.",
+cd:"Son E (étourdissement).",
+win:"Au contact.",
+it:"Wit's End."},
+{n:"Viktor",wr:50.56,d:3,t:"Mage AP contrôle",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Son W (champ de gravité) ralentit puis étourdit. Son Q lui donne bouclier et vitesse. Tu gagnes les échanges si tu esquives le W.",
+l1:"Échange court avec E. Le retour t'évite sa riposte.",
+l3:"Sors de son W tout de suite. Fenêtre : W en recharge.",
+l6:"Son R fait des dégâts en zone : sors-en.",
+mg:"Contrôle de zone. Flanc.",
+cd:"Son W (champ de gravité).",
+win:"W en recharge.",
+it:"Wit's End."},
+{n:"Cassiopeia",wr:50.67,d:4,t:"Mage AP DPS",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Son W (miasme) t'empêche de dasher : pas de Q3, pas de R dedans. Son R pétrifie si tu la regardes : tourne-toi.",
+l1:"Elle a un énorme DPS au contact avec E. Fais des échanges courts, ne reste pas dans son poison.",
+l3:"Fenêtre : W en recharge. Avant, ne t'engage pas : tu restes cloué au sol.",
+l6:"Face à son R, regarde ailleurs (déplace-toi dans l'autre sens) pour être seulement ralenti.",
+mg:"Forte en late game. Prends-la de flanc avant qu'elle ne lance son W.",
+cd:"Son W (miasme) et son R.",
+win:"W et R en recharge.",
+it:"Wit's End, Mercury's."},
+{n:"Mel",wr:50.79,d:3,t:"Mage AP poke",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Son W renvoie les projectiles, mais ton kit n'en a pas : il ne te gêne presque pas. Son E (piège) immobilise.",
+l1:"Farm. Esquive son E.",
+l3:"Fenêtre : E en recharge, engage.",
+l6:"Son R frappe tous ceux qu'elle a marqués avec ses sorts. Évite les échanges qui accumulent ses marques avant le 6.",
+mg:"Flanc, après son E.",
+cd:"Son E (immobilisation).",
+win:"Au contact, sans son E.",
+it:"Wit's End."},
+{n:"Malzahar",wr:50.91,d:3,t:"Mage AP suppression",st:"bow",su:"tp",k:"lt",r2:"sw",
+tl:"Son passif bloque le premier sort qui le touche. Son R te supprime (ciblé, impossible à esquiver) : seul un Mercurial t'en libère.",
+l1:"Casse son bouclier avec un Q avant de vraiment échanger. Il pousse avec ses créatures.",
+l3:"Tue ses créatures avec W/Q : sans elles, il fait peu de dégâts.",
+l6:"Son R te bloque pendant que son jungler arrive. Ward ta rivière.",
+mg:"Il bloque ton engage avec son R. Attends qu'il le lance sur quelqu'un d'autre.",
+cd:"Son passif (bouclier) et son R.",
+win:"Passif cassé + R en recharge.",
+it:"Mercurial Scimitar s'il est feed."},
+{n:"Diana",wr:51.33,d:3,t:"Assassin AP",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Son E se recharge tout de suite si son Q t'a touché. Esquive le Q, et elle perd son engage.",
+l1:"Elle est faible avant le niveau 3. Agresse.",
+l3:"Esquive son Q. Si elle te touche, recule : E + combo arrivent.",
+l6:"Son R attire tout le monde autour d'elle et explose. Ne reste pas groupé avec tes alliés.",
+mg:"Elle plonge en teamfight. Laisse-la entrer, puis R sur elle.",
+cd:"Son Q (marque lunaire) et son R.",
+win:"Q raté.",
+it:"Wit's End."},
+{n:"Tristana",wr:51.69,d:3,t:"Tireur mid burst",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Sa bombe (E) explose après plusieurs coups. Son W (saut) est sa fuite et se recharge quand elle tue ou fait exploser une bombe pleine.",
+l1:"Forte niveaux 2-3 avec sa bombe. Ne prends pas les coups qui chargent sa bombe.",
+l3:"Fenêtre : W utilisé. Fatigue et all-in.",
+l6:"Son R te repousse loin. Garde ton Q3 pour revenir.",
+mg:"Elle détruit les tours vite. Défends.",
+cd:"Son W (saut) et son E (bombe).",
+win:"W en recharge.",
+it:"Death's Dance, Plated Steelcaps si elle est feed."},
+{n:"Veigar",wr:51.78,d:3,t:"Mage AP scaling",st:"bow",su:"tp",k:"lt",r2:"sw",
+tl:"Ton plan était le bon : agressif niveaux 1-2, respecte la cage au 3, fais attention au 6. Son R fait plus mal quand tu as peu de PV. Tu ne le combats pas en 1v1 quand il est très stacké.",
+l1:"Il est très faible : agresse. Chaque Q qu'il rate ou qu'il ne peut pas lancer sur un sbire, c'est moins de cumuls pour lui.",
+l3:"Sa cage (E) étourdit si tu touches le bord. Fais-la-lui gâcher, puis all-in : sa recharge est longue au début. Ne dash pas (Q3, R) vers le bord d'une cage.",
+l6:"Son R achève les cibles à bas PV. Reste au-dessus de 50 % de PV, et ne finis pas un combat à mi-vie à sa portée.",
+mg:"Plus la partie avance, plus ses cumuls le rendent fort. Prends ton avance tôt et va aider les autres lanes.",
+cd:"Son E (cage) et son R.",
+win:"Cage utilisée = il est sans défense. En late game, uniquement de flanc, avec un burst complet.",
+it:"Wit's End en 3e. Guardian Angel s'il est très stacké."},
+{n:"Orianna",wr:51.98,d:3,t:"Mage AP contrôle",st:"shield",su:"tp",k:"lt",r2:"sw",
+tl:"Tout tourne autour de sa balle : ses sorts partent de la balle, pas d'elle. Regarde où est la balle.",
+l1:"Échange quand la balle est loin d'elle.",
+l3:"Fenêtre : balle sur un allié ou loin. Elle a peu de défense.",
+l6:"Son R attire tout le monde autour de la balle. Ne reste pas groupé près de la balle en teamfight.",
+mg:"Son E protège un allié de ton burst. Attends qu'elle le dépense.",
+cd:"Sa balle et son R.",
+win:"Balle loin d'elle.",
+it:"Wit's End."},
+{n:"Azir",wr:52.13,d:3,t:"Mage AP scaling",st:"bow",su:"tp",k:"lt",r2:"sw",
+tl:"Faible tôt, avec beaucoup de portée grâce à ses soldats. Son R crée un mur qui te repousse.",
+l1:"Agresse : il est fragile niveaux 1-5.",
+l3:"Fenêtre : il a utilisé son E (dash vers un soldat).",
+l6:"Son R te repousse : n'engage pas de face quand il l'a.",
+mg:"Il devient fort à 2 objets. Punis-le avant.",
+cd:"Son E (dash) et son R (mur).",
+win:"Tout le début de partie.",
+it:"Build standard."},
+{n:"Locke",wr:52.29,d:3,t:"Assassin AP (nouveau, 26.13)",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Champion sorti en juin 2026 : fiche moins détaillée que les autres. Il achève les cibles à bas PV, et son E se relance s'il fait un kill.",
+l1:"Ses clous (Q) se cumulent sur toi et te ralentissent. Son auto les consomme pour faire plus de dégâts. Échange quand il les a lancés ailleurs.",
+l3:"Son W lui fait perdre des PV puis le soigne. Fenêtre : juste après son E (blink + dash).",
+l6:"Son R crée une zone qui ralentit et exécute sous un seuil de PV. Sors de la zone et reste au-dessus du seuil.",
+mg:"Il enchaîne les kills grâce aux relances. Groupe-toi.",
+cd:"Son E (blink/dash, se relance sur kill) et son R (zone d'exécution).",
+win:"E utilisé, sans kill pour le relancer.",
+it:"Wit's End, Guardian Angel s'il est feed."},
+{n:"Talon",wr:52.31,d:3,t:"Assassin AD roam",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Il roam énormément grâce à son E (escalade des murs). Tu le gagnes en lane si tu évites son burst niveau 2.",
+l1:"Esquive son W (boomerang aller-retour).",
+l3:"Fenêtre : W et Q utilisés. Fatigue dès qu'il saute sur toi.",
+l6:"Son R le rend invisible : garde ton W et ton Q3.",
+mg:"Il roam en permanence. Ping, pousse, et suis-le.",
+cd:"Son W et son Q (saut).",
+win:"Dès Shieldbow, et en duel long.",
+it:"Death's Dance, Plated Steelcaps s'il est feed."},
+{n:"Malphite",wr:52.54,d:2,t:"Tank AP",st:"bow",su:"tp",k:"lt",r2:"sw",
+tl:"Lane calme : il poke au Q (ralentissement). Son R est un énorme engage impossible à arrêter.",
+l1:"Farm et échange court.",
+l3:"Il est lent : tu gagnes les échanges.",
+l6:"Son R : garde de l'espace avec tes alliés en teamfight.",
+mg:"Contourne-le, cible les carries.",
+cd:"Son R.",
+win:"Duel avec BotRK.",
+it:"BotRK s'il est feed."},
+{n:"Kassadin",wr:52.60,d:2,t:"Assassin AP scaling",st:"bow",su:"ign",k:"lt",r2:"sw",
+tl:"Il est très faible avant le niveau 6. Son passif réduit les dégâts magiques : tes attaques magiques font moins mal.",
+l1:"Agresse à fond, prends les plaques.",
+l3:"Fenêtre : tout le temps. Son Q le protège de la magie et réduit ton silence.",
+l6:"Son R se téléporte. Il commence à roam au 6 et devient très fort au 16.",
+mg:"Après le 16, il est dangereux. Avant, punis chaque erreur.",
+cd:"Son R (téléportation).",
+win:"Niveaux 1-6 et mid game.",
+it:"Build standard. Ignite pour le tuer tôt."},
+{n:"Sylas",wr:52.76,d:3,t:"Assassin AP sustain",st:"bow",su:"exh",k:"lt",r2:"sw",
+tl:"Il vole ton ultime (un Yone R contre toi). Son W le soigne plus quand il a peu de PV.",
+l1:"Esquive son E (chaîne).",
+l3:"Fenêtre : E utilisé, il ne peut plus engager ni fuir.",
+l6:"Il vole ton R : garde-le en tête en teamfight.",
+mg:"Anti-heal s'il gagne les duels grâce à son soin.",
+cd:"Son E (chaîne) et son W (soin).",
+win:"E utilisé.",
+it:"Executioner's Calling tôt si son soin te fait perdre les échanges."},
+{n:"Yasuo",wr:53.10,d:3,t:"Combattant AD",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Son mur de vent ne bloque presque rien de ton kit (tes sorts ne sont pas des projectiles). Son bouclier passif absorbe le premier échange.",
+l1:"Casse son bouclier passif avec une auto avant d'échanger.",
+l3:"Esquive sa tornade (Q3). Il doit dasher sur les sbires pour se rapprocher.",
+l6:"Son R ne fonctionne que sur les ennemis projetés en l'air. Évite le Q3 de ses alliés.",
+mg:"Celui qui esquive le plus de sorts gagne.",
+cd:"Son Q3 (tornade) et son bouclier passif.",
+win:"Tornade ratée.",
+it:"Death's Dance, Plated Steelcaps s'il est feed."},
+{n:"Qiyana",wr:53.61,d:3,t:"Assassin AD",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Son R repousse et étourdit contre les murs. Combats loin des murs.",
+l1:"Elle prend un élément au terrain (herbe = invisible, eau = immobilisation, rocher = dégâts).",
+l3:"Fenêtre : W et E utilisés. Fatigue + combo.",
+l6:"Ne te bats pas près d'un mur ou dans la jungle étroite.",
+mg:"Elle cherche les teamfights en zone serrée. Combats en terrain ouvert.",
+cd:"Son E (dash) et son R.",
+win:"Duel long avec Death's Dance.",
+it:"Death's Dance, Guardian Angel si elle est feed."},
+{n:"Ryze",wr:55.67,d:2,t:"Mage AP DPS",st:"bow",su:"exh",k:"lt",r2:"sw",
+tl:"Son W immobilise (ciblé). Tu le domines au contact tôt.",
+l1:"Agresse au contact.",
+l3:"Fenêtre : W utilisé.",
+l6:"Son R téléporte son équipe : ping quand il se prépare.",
+mg:"Il scale avec la mana. Punis-le tôt.",
+cd:"Son W (immobilisation).",
+win:"Tout le début de partie.",
+it:"Build standard."},
+{n:"Sion",wr:56.51,d:1,t:"Tank AD",st:"bow",su:"ign",k:"lt",r2:"sw",
+tl:"Lane facile. Esquive son Q chargé (projection), il est très lisible.",
+l1:"Agresse.",
+l3:"Esquive le Q en te décalant sur le côté, puis punis.",
+l6:"Son R est une charge : écarte-toi de sa trajectoire.",
+mg:"Contourne-le, cible les carries.",
+cd:"Son Q chargé.",
+win:"Toujours.",
+it:"BotRK si son équipe a d'autres tanks."},
+{n:"Ezreal",wr:56.52,d:2,t:"Tireur AD poke",st:"bow",su:"exh",k:"lt",r2:"sw",
+tl:"Il poke au Q mais fait peu de dégâts contre toi. Son E (blink) est sa seule fuite.",
+l1:"Esquive son Q en bougeant.",
+l3:"Fenêtre : E utilisé. All-in tout de suite.",
+l6:"Son R poke de loin. Rien de grave.",
+mg:"Il fuit beaucoup : garde ton R pour après son E.",
+cd:"Son E (blink).",
+win:"E en recharge.",
+it:"Build standard."},
+{n:"Naafiri",wr:56.66,d:2,t:"Assassin AD",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Ses chiens l'accompagnent : ton W et ton Q les tuent vite. Sans chiens, elle fait peu de dégâts.",
+l1:"Tue ses chiens en balayant au Q.",
+l3:"Fenêtre : chiens morts. Fatigue + combo.",
+l6:"Son R la rend plus forte pour chasser. Recule si elle te cible.",
+mg:"Garde l'avantage en duel long.",
+cd:"Ses chiens et son R.",
+win:"Toujours en duel long.",
+it:"Death's Dance."},
+{n:"Aurelion Sol",wr:59.15,d:1,t:"Mage AP scaling",st:"bow",su:"ign",k:"lt",r2:"sw",
+tl:"Très faible tôt, il farm pour scaler. Punis-le au maximum.",
+l1:"Agresse dès le niveau 1.",
+l3:"Son E (trou noir) attire. Évite le centre de la zone.",
+l6:"Il vole (W) pour roam. Ping.",
+mg:"Il devient fort en late game. Ferme la partie.",
+cd:"Son E (trou noir).",
+win:"Toujours tôt.",
+it:"Build standard."},
+{n:"Smolder",wr:60.36,d:1,t:"Tireur AD scaling",st:"bow",su:"ign",k:"lt",r2:"sw",
+tl:"Ton match-up le plus facile. Il est faible tant qu'il n'a pas ses cumuls.",
+l1:"All-in niveaux 1-3.",
+l3:"Fenêtre : tout le temps. Son E (vol) est sa seule fuite.",
+l6:"Ne le laisse pas farmer en paix.",
+mg:"Il scale très fort. Ferme la partie tôt.",
+cd:"Son E (vol).",
+win:"Toujours.",
+it:"Build standard."},
+{n:"Yone",wr:50.0,d:3,t:"Miroir",st:"bow",su:"exh",k:"lt",r2:"bp",
+tl:"Duel d'adresse : celui qui place le meilleur Q3 et gère le mieux son E gagne.",
+l1:"Le niveau 2 en premier est un vrai avantage : pousse la première vague.",
+l3:"Quand il lance son E, recule hors de portée : son retour inflige une partie des dégâts. Fenêtre : E en recharge.",
+l6:"Garde ton Q3 pour répondre à son R.",
+mg:"Death's Dance pour gagner les duels longs.",
+cd:"Son E et son Q3.",
+win:"Son E en recharge.",
+it:"Death's Dance."},
+{n:"Jayce",wr:50.0,d:4,t:"Poke AD",st:"shield",su:"tp",k:"fleet",r2:"sw",
+tl:"Très fort tôt avec son poke Q + E (canon). Il s'essouffle en late game.",
+l1:"Farm et esquive son Q accéléré.",
+l3:"Fenêtre : il passe en forme marteau pour engager. Son E te repousse.",
+l6:"Survis jusqu'à 2 objets.",
+mg:"Après 2 objets, tu le gagnes.",
+cd:"Son E (repoussement) et son Q canon.",
+win:"À partir de 2 objets.",
+it:"Death's Dance."},
+];
+const MI={};M.forEach(m=>MI[m.n]=m);
+const KEY={lt:"Tempo mortel (Lethal Tempo)",fleet:"Jeu de jambes (Fleet Footwork)"};
+const SU={exh:"Saut éclair + Fatigue (Exhaust)",tp:"Saut éclair + Téléportation",ign:"Saut éclair + Embrasement (Ignite)"};
+const SUW={exh:"La Fatigue réduit ses dégâts pendant son all-in et te fait gagner le duel.",tp:"Lane où tu risques de te faire poke : le TP te ramène vite en lane et te permet de suivre ses roams.",ign:"Lane où tu peux le tuer tôt : l'Embrasement assure le kill et réduit ses soins."};
+const ST={bow:"Doran's Bow + potions",shield:"Doran's Shield + potion"};
+const STW={bow:"Le départ le plus joué : dégâts pour gagner les échanges au contact.",shield:"Il te poke à distance : le bouclier et la régénération te gardent en lane."};
+const DL=["","Facile","Plutôt facile","Équilibré","Difficile","Très difficile"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ICON={c:{},i:{}};
+const ci=(n,c)=>{const u=ICON.c[n];return u?'<img class="'+(c||"ci")+'" src="'+u+'" alt="" width="40" height="40" loading="lazy">':""};
+const ii=(n,c)=>{const u=ICON.i[String(n).toLowerCase()];return u?'<img class="'+(c||"ii")+'" src="'+u+'" alt="" width="56" height="56" loading="lazy">':""};
+const diff=d=>'<span class="diff" aria-label="Difficulté '+d+' sur 5">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=d?"f":"")+'"></i>').join("")+'</span>';
+const has=(n,t)=>!!(CH[n]&&CH[n].t.includes(t));
+const HEAL=["Soraka","Yuumi","Vladimir","Aatrox","Dr. Mundo","Warwick","Sylas","Swain","Briar","Fiddlesticks","Sona","Nami","Milio","Zaahen"];
+const EARLY=["Lee Sin","Elise","Shaco","Nidalee","Rek'Sai","Xin Zhao","Graves","Jarvan IV","Pantheon","Renekton","Draven","Lucian","Jayce","Kalista","Darius","Olaf","Talon","Qiyana","LeBlanc","Kled","Rengar","Kha'Zix","Tristana","Samira","Briar","Naafiri","Blitzcrank","Leona","Nautilus","Pyke","Thresh","Rakan","Alistar","Sett","Irelia","Riven","Akshan","Caitlyn","Miss Fortune","Quinn","Udyr","Warwick","Wukong","Volibear","Vi","Zed"];
+const LATE=["Kayle","Kassadin","Vayne","Kog'Maw","Smolder","Veigar","Aurelion Sol","Azir","Cassiopeia","Jinx","Twitch","Nasus","Senna","Ryze","Vladimir","Master Yi","Gangplank","Jax","Kindred","Viktor","Zeri","Aphelios","Karthus","Bel'Veth","Gwen","Kayn","Orianna","Anivia","Hwei","Ornn","Sion","Cho'Gath","Shyvana","Yunara","Seraphine","Yone","Yasuo","Sona","Soraka","Fiora","Kai'Sa","Xayah"];
+const MOBILE=["Ezreal","Akshan","Zeri","Kai'Sa","Lucian","Vayne","Tristana","Samira","Nilah","Kalista","Graves","Corki","Ahri","LeBlanc","Katarina","Akali","Fizz","Ekko","Zed","Talon","Kassadin","Yasuo","Yone","Irelia","Riven","Fiora","Camille","Gwen","Aurora","Hwei","Qiyana","Sylas","Naafiri","Locke","Kled","Gnar","Jax","Tryndamere","Rakan","Pyke","Lee Sin","Renekton","Kennen","Shaco"];
+
+/* ---------- picks mid / jungle ---------- */
+const MIDS=["Yone","Yasuo","Veigar","Mel"];
+const JGS=["Amumu","Master Yi"];
+const BONUS={
+Yasuo:{t:"Combattant AD (crit)",run:[["Précision","Tempo mortel, Absorption de vie, Légende : alacrité, Baroud d'honneur"],["Volonté","Second souffle + Surcroissance"],["Fragments","Vitesse d'attaque, Adaptatif, PV évolutifs"]],su:"Saut éclair + Embrasement (Ignite)",st:"Doran's Bow + potions",sk:"Q > E > W (Q, E, W puis Q)",core:["zerk","sbow","ie","dd"],crit:true,
+plan:"Comme Yone, ton passif double ta chance de critique : Shieldbow + IE = 100 %. Ton mur de vent (W) bloque les projectiles : garde-le pour leur sort clé (stun, ult). Ton R demande une cible projetée en l'air : ta tornade (Q3), ou un allié qui projette.",
+hard:"Lissandra, Kayle, Taliyah, Cassiopeia, Malzahar",easy:"Talon, Mel, Lucian, Diana, Kog'Maw"},
+Veigar:{t:"Mage AP scaling",run:[["Inspiration","Première frappe (First Strike), Chaussures magiques, Livraison de biscuits, Perspicacité cosmique"],["Sorcellerie","Bande de flux de mana + Transcendance"],["Fragments","Adaptatif, PV évolutifs, Accélération"]],su:"Saut éclair + Téléportation",st:"Doran's Ring + potions",sk:"Q > W > E",core:["sorc","luden","storm","rab"],
+plan:"Farm tes cumuls avec le Q sur chaque sbire : c'est ta priorité numéro 1. Ta cage (E) est ton seul outil défensif, ne la gâche pas. Ton R fait plus mal sur les cibles à bas PV : garde-le pour achever.",
+hard:"Garen, Katarina, Xerath, Anivia, Vladimir",easy:"Smolder, Naafiri, Azir, Ryze, Brand"},
+Mel:{t:"Mage AP poke",run:[["Sorcellerie","Comète arcanique, Bande de flux de mana, Transcendance, Brûlure"],["Précision","Légende : hâte + Abattage"],["Fragments","Accélération, Adaptatif, PV évolutifs"]],su:"Saut éclair + Téléportation",st:"Doran's Ring + potions",sk:"Q > E > W",core:["sorc","luden","sfl","rab"],
+plan:"Ton W renvoie les projectiles : garde-le pour leur sort clé (Lux Q, Ezreal R…), il ne sert à rien contre les assassins de mêlée. Pose tes marques avec tes sorts, puis ton R frappe tous ceux qui en portent.",
+hard:"Pantheon, Aurelion Sol, Naafiri, Vel'Koz, Xerath",easy:"Smolder, Ezreal, Tristana, Malphite, Irelia"}};
+
+/* ---------- jungle : wr Yi (op.gg 26.19), wr Amumu (op.gg 26.23), force early 1-3, note ---------- */
+const JG={
+"Lee Sin":[51.04,50.34,3,"Très fort tôt, il invade souvent."],"Elise":[47.01,45.61,3,"Très forte niveaux 2-6, son cocon étourdit."],"Shaco":[45.91,48.76,3,"Boîtes (peur) + invisibilité : invade et ganks dès le niveau 2-3."],"Nidalee":[48.47,55.36,3,"Clear rapide, elle vole tes camps."],"Rek'Sai":[45.91,50.23,3,"Forte tôt, elle sent tes déplacements et projette en l'air."],"Xin Zhao":[54.62,55.14,3,"Duel très fort niveaux 2-4, projection au 3e coup."],"Graves":[52.47,50.62,3,"Duel et clear très forts, il vole tes camps."],"Kha'Zix":[50.71,50.12,3,"Il fait énormément de dégâts quand tu es isolé dans ta jungle."],"Rengar":[57.10,51.01,3,"Burst depuis les buissons."],"Kindred":[53.22,50.47,2,"Vient chercher ses marques dans ta jungle."],"Jarvan IV":[53.93,48.15,3,"Ganks niveau 3 très forts (E-Q)."],"Pantheon":[57.38,50.68,3,"Très fort tôt, s'essouffle ensuite."],"Talon":[50.55,50.74,3,"Ganks rapides en passant par les murs."],"Qiyana":[52.52,51.00,3,"Burst tôt."],"Naafiri":[53.28,50.83,2,"Ganks avec ses chiens."],"Zed":[57.74,50.67,3,"Burst."],"Viego":[50.92,53.00,2,"Duelliste à resets."],"Kayn":[52.46,47.09,1,"Faible tant qu'il n'a pas sa transformation."],"Bel'Veth":[50.19,51.45,2,"Monte en puissance avec le temps."],"Briar":[51.60,50.49,3,"Très agressive tôt, mais incontrôlable sous son W."],"Udyr":[51.09,53.09,2,"Clear et duel solides."],"Warwick":[47.37,50.72,3,"Duel tôt fort avec son soin, son R supprime."],"Wukong":[44.70,49.88,2,"Duel fort, et son R projette toute une zone."],"Volibear":[50.08,53.09,2,"Plonge sous la tour dès le niveau 3."],"Trundle":[53.20,51.02,2,"Gagne les duels longs, te vole des stats."],"Jax":[52.89,53.54,2,"Duel fort, son E esquive les attaques."],"Darius":[48.10,49.02,2,"Fait très mal au contact."],"Ambessa":[54.07,57.50,2,"Combattante mobile."],"Aatrox":[50.64,48.37,2,"Se soigne beaucoup."],"Gwen":[50.53,44.44,2,"Scale, et son W bloque les dégâts venant de l'extérieur."],"Zaahen":[null,44.02,2,"Combattant qui se soigne et peut ressusciter."],"Diana":[55.47,52.30,2,"Forte au niveau 3, puis au 6."],"Ekko":[48.89,49.94,2,"Ganks et burst, R pour fuir."],"Evelynn":[50.11,51.81,1,"Farm jusqu'au 6, puis cherche des picks en invisible."],"Karthus":[52.51,45.50,1,"Farm, très fragile seul."],"Lillia":[50.73,48.37,1,"Clear rapide, te kite, faible si on l'attrape tôt."],"Fiddlesticks":[50.20,46.01,1,"Faible en duel tôt, puis peur + drain."],"Ivern":[47.29,46.11,1,"N'aime pas les duels, aide ses alliés."],"Taliyah":[49.85,55.44,1,"Mage qui roam avec son mur."],"Teemo":[53.00,55.34,1,"Champignons dans ta jungle."],"Zyra":[51.37,50.97,1,"Clear rapide avec ses plantes."],"Quinn":[51.93,52.52,2,"Roam très rapide."],"Hecarim":[51.74,52.99,2,"Rapide, ganks forts."],"Vi":[51.97,52.06,2,"Ganks niveau 3 forts, R ciblé impossible à esquiver."],"Nocturne":[54.49,49.93,2,"Gank à partir du 6 avec son R."],"Sylas":[50.16,49.20,2,"Te vole ton ultime."],"Shyvana":[51.90,47.16,1,"Farm et scale."],"Skarner":[51.45,53.13,2,"Son R te supprime."],"Sejuani":[49.06,50.00,1,"Tank engage."],"Zac":[47.78,46.40,1,"Engage de très loin avec son E."],"Rammus":[44.09,51.23,2,"Provocation ciblée, armure énorme."],"Maokai":[55.48,49.53,1,"Tank contrôle."],"Nunu & Willump":[50.88,49.25,2,"Ganks rapides avec sa boule de neige."],"Gragas":[51.17,57.14,2,"Son E projette, fort tôt."],"Cho'Gath":[46.99,46.36,1,"Tank : projection et silence."],"Malphite":[52.48,52.24,1,"Tank engage avec son R."],"Dr. Mundo":[null,51.94,1,"Tank qui se soigne énormément."],"Sion":[null,46.94,1,"Tank qui scale."],"Amumu":[49.96,null,1,"Farm jusqu'au 6, puis R de zone."],"Master Yi":[null,51.51,1,"Faible tôt, scale fort."],"Jayce":[54.97,49.36,3,"Fort tôt."],"Locke":[61.33,57.14,2,"Assassin AP."],"Fizz":[52.94,52.43,2,"Assassin AP."]};
+const JNAMES=Object.keys(JG).sort((a,b)=>a.localeCompare(b,"fr"));
+
+
+/* ---------- Yasuo : wr = victoire de Yasuo (op.gg Émeraude+, 26.23) ---------- */
+const YM=[
+{n:"Ezreal",wr:60.03,t:"Tireur AD poke",tl:"Ton mur de vent bloque quasiment tout son kit (Q, W, R). Il ne peut presque rien contre toi.",l1:"Agresse : il n'a que son Q pour échanger.",l3:"Fenêtre : son E (blink) est utilisé. All-in tout de suite.",l6:"Mur de vent sur son R.",mg:"Il fuit beaucoup : garde ta tornade (et donc ton R) pour après son E.",cd:"Son E (blink).",win:"Toujours.",it:"Build standard."},
+{n:"Akshan",wr:57.56,t:"Tireur AD mobile",tl:"Ses attaques et son Q sont des projectiles : ton mur de vent coupe ses échanges.",l1:"Avance quand il tire, mur sur son all-in.",l3:"Fenêtre : E (grappin) utilisé.",l6:"Mur sur son R (rafale de tirs).",mg:"Garde l'œil sur ses roams.",cd:"Son E (grappin) et son R.",win:"Au contact, tu le gagnes.",it:"Build standard."},
+{n:"Tristana",wr:55.81,t:"Tireur mid burst",tl:"Ses attaques sont des projectiles : mur de vent quand elle charge sa bombe pour l'all-in.",l1:"Ne prends pas les coups qui chargent sa bombe (E).",l3:"Fenêtre : W (saut) utilisé.",l6:"Son R te repousse : garde ton E sur un sbire pour revenir.",mg:"Elle détruit les tours vite : défends.",cd:"Son W (saut).",win:"W en recharge.",it:"Death's Dance."},
+{n:"Sylas",wr:54.32,t:"Assassin AP sustain",tl:"Sa chaîne (E) est un projectile : ton mur la bloque. Attention, il peut te voler ton R.",l1:"Échange au Q, garde ton mur pour sa chaîne.",l3:"Fenêtre : E utilisé, il ne peut ni engager ni fuir.",l6:"S'il vole ton R, il lui faut une cible en l'air : évite sa tornade… ou celle de ses alliés.",mg:"Il se soigne beaucoup : anti-heal si ça traîne.",cd:"Son E (chaîne) et son W (soin).",win:"Chaîne bloquée ou ratée.",it:"Executioner's Calling tôt si son soin gagne les échanges."},
+{n:"Mel",wr:54.25,t:"Mage AP poke",tl:"Tout son kit est fait de projectiles : ton mur de vent bloque ses Q et E. Son W renvoie les projectiles, mais tu n'en as aucun.",l1:"Avance derrière ton mur.",l3:"Fenêtre : E (immobilisation) raté ou bloqué.",l6:"Son R frappe les ennemis marqués : évite d'accumuler ses marques.",mg:"Elle ne tient pas un all-in.",cd:"Son E (immobilisation).",win:"Au contact.",it:"Build standard."},
+{n:"Diana",wr:53.42,t:"Assassin AP",tl:"Bloque ou esquive son Q : sans Q qui touche, son E ne se recharge pas.",l1:"Elle est faible avant le niveau 3.",l3:"Mur de vent sur son Q, puis échange.",l6:"Son R attire et explose : ne reste pas collé à tes alliés.",mg:"Elle plonge : attends-la.",cd:"Son Q (marque lunaire) et son R.",win:"Q raté.",it:"Wit's End si elle est feed."},
+{n:"Locke",wr:53.24,t:"Assassin AP (nouveau)",tl:"Champion sorti en juin 2026 : fiche plus générale. Il exécute les cibles à bas PV, et son E se relance s'il fait un kill.",l1:"Échange quand il a lancé ses clous (Q) ailleurs.",l3:"Fenêtre : juste après son E.",l6:"Sors de la zone de son R et reste au-dessus du seuil d'exécution.",mg:"Groupe-toi : il vit des resets.",cd:"Son E et son R.",win:"E utilisé, sans kill pour le relancer.",it:"Wit's End, Guardian Angel s'il est feed."},
+{n:"Smolder",wr:53.19,t:"Tireur AD scaling",tl:"Très faible tôt, il farm pour scaler. Punis-le.",l1:"All-in niveaux 1-3.",l3:"Son E (vol) est sa seule fuite.",l6:"Ne le laisse pas farmer en paix.",mg:"Il devient très fort : ferme la partie.",cd:"Son E (vol).",win:"Tout le début de partie.",it:"Build standard."},
+{n:"Ryze",wr:53.16,t:"Mage AP DPS",tl:"Son Q est un projectile : mur de vent dans les échanges. Son W immobilise (ciblé).",l1:"Agresse au contact.",l3:"Fenêtre : W utilisé.",l6:"Son R téléporte son équipe : ping.",mg:"Il scale : punis-le tôt.",cd:"Son W (immobilisation).",win:"Tôt.",it:"Build standard."},
+{n:"Syndra",wr:52.52,t:"Mage AP burst",tl:"Ton mur de vent bloque les sphères de son R : garde-le pour ça.",l1:"Esquive son E (étourdissement).",l3:"Fenêtre : E en recharge, elle n'a pas de dash.",l6:"Mur sur son R = elle perd son burst.",mg:"Entre de flanc.",cd:"Son E et son R.",win:"E raté ou R bloqué.",it:"Wit's End si elle est feed."},
+{n:"Naafiri",wr:52.49,t:"Assassin AD",tl:"Tue ses chiens avec ton Q : sans eux, elle fait peu de dégâts. Ses dagues (Q) sont bloquées par ton mur.",l1:"Échange quand ses chiens sont morts.",l3:"Fenêtre : chiens morts.",l6:"Son R la rend plus forte pour chasser : recule si elle te vise.",mg:"Tu gagnes le duel long.",cd:"Ses chiens.",win:"Duel long.",it:"Death's Dance."},
+{n:"Katarina",wr:52.20,t:"Assassin AP",tl:"Ta tornade (Q3) et ton R annulent son ult. Ton mur bloque sa dague lancée (Q).",l1:"Ne reste pas près de ses dagues au sol.",l3:"Fenêtre : E (téléportation) utilisé.",l6:"Garde ta tornade chargée dès qu'elle peut lancer son R.",mg:"Elle cherche les resets : reste avec ton équipe.",cd:"Son E et son R.",win:"Son R coupé.",it:"Wit's End si elle est feed."},
+{n:"Twisted Fate",wr:52.08,t:"Mage AP roam",tl:"Sa carte jaune est lancée : ton mur de vent la bloque. Il est faible en 1v1.",l1:"Agresse.",l3:"Engage quand il vient de choisir une autre carte.",l6:"Il va roam avec son R : pousse et ping.",mg:"Punis ses roams en prenant des plaques.",cd:"Sa carte jaune et son R.",win:"Tout le temps en 1v1.",it:"Build standard."},
+{n:"Lux",wr:51.51,t:"Mage AP poke",tl:"Ton mur bloque son Q (immobilisation) et son E, pas son laser (R).",l1:"Mur sur son Q, puis avance.",l3:"Fenêtre : Q utilisé ou bloqué. Elle n'a aucun dash.",l6:"Son R fait mal de loin : garde tes PV hauts.",mg:"Elle poke avant les teamfights.",cd:"Son Q.",win:"Q raté ou bloqué.",it:"Wit's End."},
+{n:"Vel'Koz",wr:51.36,t:"Mage AP poke",tl:"Ton mur bloque son Q, pas son E (projection au sol) ni son R.",l1:"Farm en bougeant.",l3:"Fenêtre : E utilisé.",l6:"Ta tornade ou ton R interrompent son laser.",mg:"Flanc.",cd:"Son E.",win:"Au contact.",it:"Wit's End."},
+{n:"Orianna",wr:51.33,t:"Mage AP contrôle",tl:"Ses sorts partent de sa balle : regarde où elle est.",l1:"Échange quand la balle est loin d'elle.",l3:"Fenêtre : balle sur un allié ou loin.",l6:"Son R attire autour de la balle : ne reste pas groupé.",mg:"Son E protège un allié de ton burst.",cd:"Sa balle et son R.",win:"Balle loin d'elle.",it:"Wit's End."},
+{n:"Irelia",wr:51.06,t:"Combattant AD",tl:"Duel de mêlée. Ne la combats pas quand ses cumuls de passif sont pleins.",l1:"Échange quand ses cumuls sont retombés.",l3:"Esquive son E (étourdissement).",l6:"Son R marque et ralentit.",mg:"Death's Dance pour le duel long.",cd:"Son E et ses cumuls.",win:"Cumuls retombés.",it:"Death's Dance."},
+{n:"Qiyana",wr:50.94,t:"Assassin AD",tl:"Son R repousse et étourdit contre les murs : combats en terrain ouvert.",l1:"Échange court.",l3:"Fenêtre : W et E utilisés.",l6:"Loin des murs.",mg:"Elle veut des zones serrées.",cd:"Son E et son R.",win:"Duel long.",it:"Death's Dance."},
+{n:"Zoe",wr:50.93,t:"Mage AP poke",tl:"Ton mur bloque sa bulle (E) et son Q. Sans bulle, elle est fragile.",l1:"Mur sur sa bulle quand elle la lance.",l3:"Fenêtre : bulle bloquée ou en recharge.",l6:"Elle revient à sa position avec son R : finis-la avec ta tornade.",mg:"Flanc.",cd:"Son E (bulle).",win:"Bulle bloquée.",it:"Build standard."},
+{n:"Ziggs",wr:50.90,t:"Mage AP poke",tl:"Il pousse et poke. Son W (saut) est sa seule fuite.",l1:"Farm, accepte de perdre un peu de vague.",l3:"Fenêtre : W utilisé.",l6:"Son R tire de très loin.",mg:"Défends tes tours.",cd:"Son W.",win:"Au contact.",it:"Wit's End."},
+{n:"Hwei",wr:50.84,t:"Mage AP poke",tl:"Beaucoup de ses sorts sont des projectiles : garde ton mur pour sa peur ou son immobilisation.",l1:"Farm en bougeant.",l3:"Fenêtre : contrôle utilisé.",l6:"Son R fait mal en zone.",mg:"Flanc.",cd:"Ses sorts de contrôle.",win:"Au contact.",it:"Wit's End."},
+{n:"Akali",wr:50.55,t:"Assassin AP",tl:"Son E (shuriken) est un projectile : mur de vent dessus. Hors de son nuage, elle est vulnérable.",l1:"Échange quand elle n'a plus d'énergie.",l3:"Fenêtre : nuage (W) en recharge.",l6:"Son R achève à bas PV : reste au-dessus de 50 %.",mg:"Control ward dans ta lane.",cd:"Son W (nuage) et son E.",win:"Nuage utilisé.",it:"Wit's End."},
+{n:"Talon",wr:50.45,t:"Assassin AD roam",tl:"Son W (boomerang) est bloqué par ton mur.",l1:"Mur sur son W.",l3:"Fenêtre : W et Q utilisés.",l6:"Son R le rend invisible : garde ton mur et ta tornade.",mg:"Il roam : ping et pousse.",cd:"Son W et son Q.",win:"Duel long.",it:"Death's Dance."},
+{n:"Fizz",wr:50.35,t:"Assassin AP",tl:"Ton mur bloque son R (le poisson) : garde-le pour ça. Son E l'immunise contre ta tornade.",l1:"Il est faible niveaux 1-2.",l3:"Fenêtre : E utilisé.",l6:"Mur sur son R = son all-in échoue.",mg:"Reste groupé.",cd:"Son E et son R.",win:"R bloqué ou E utilisé.",it:"Wit's End."},
+{n:"Xerath",wr:50.30,t:"Mage AP artillerie",tl:"Ton mur bloque son orbe (E, étourdissement). Sans E, il est mort au contact.",l1:"Farm en bougeant.",l3:"Fenêtre : E bloqué ou raté.",l6:"Ta tornade et ton E l'atteignent pendant son R.",mg:"Flanc.",cd:"Son E.",win:"Au contact.",it:"Wit's End."},
+{n:"Anivia",wr:50.29,t:"Mage AP contrôle",tl:"Ton mur bloque son Q (étourdissement). Son œuf la ressuscite.",l1:"Mur sur son Q.",l3:"Fenêtre : Q en recharge. Attention à son mur de glace.",l6:"Son R ralentit en zone.",mg:"Tape son œuf tout de suite.",cd:"Son Q et son passif.",win:"Q utilisé, sans œuf.",it:"Wit's End."},
+{n:"Cassiopeia",wr:50.22,t:"Mage AP DPS",tl:"Son W t'empêche de dasher : pas de E, donc pas de Yasuo. Ton mur bloque son E (crocs).",l1:"Échanges courts hors de son poison.",l3:"Fenêtre : W en recharge.",l6:"Face à son R, tourne-toi pour être seulement ralenti.",mg:"Forte en late : flanc.",cd:"Son W et son R.",win:"W et R utilisés.",it:"Wit's End, Mercury's."},
+{n:"LeBlanc",wr:50.05,t:"Assassin AP",tl:"Ton mur bloque sa chaîne (E) et son Q.",l1:"Elle gagne le niveau 2 : respecte.",l3:"Fenêtre : W (dash) utilisé.",l6:"Son R copie un sort : garde ton mur.",mg:"Ne farm pas seul sans ward.",cd:"Son W et son E.",win:"Dès Shieldbow.",it:"Wit's End."},
+{n:"Ahri",wr:50.00,t:"Mage AP mobile",tl:"Ton mur bloque son charme (E) et son Q.",l1:"Mur sur son charme, puis échange.",l3:"Fenêtre : E utilisé ou bloqué.",l6:"Son R : 3 dashs. Pas d'all-in quand elle a E + R.",mg:"Elle roam : ping.",cd:"Son E et son R.",win:"Charme bloqué.",it:"Wit's End si elle est feed."},
+{n:"Zed",wr:49.76,t:"Assassin AD",tl:"Ton mur bloque ses shurikens (Q). Son W (ombre) lui sert à engager et à fuir.",l1:"Il te poke : mur sur les Q quand ils sont doublés.",l3:"Fenêtre : W en recharge.",l6:"Son R marque : garde ton bouclier passif plein.",mg:"Ne fais pas de side lane sans ward.",cd:"Son W et son R.",win:"W utilisé.",it:"Death's Dance."},
+{n:"Ekko",wr:49.52,t:"Assassin AP",tl:"N'entre pas dans son W (étourdissement retardé). Ton mur bloque son Q.",l1:"Ne prends pas ses 3 coups gratuits.",l3:"Fenêtre : E utilisé.",l6:"Après son R, il n'a plus de fuite.",mg:"Groupe-toi.",cd:"Son W, son E et son R.",win:"R et E utilisés.",it:"Wit's End."},
+{n:"Sion",wr:49.07,t:"Tank AD",tl:"Esquive son Q chargé, il est lisible. Ton mur bloque son E.",l1:"Échange court.",l3:"Esquive le Q en te décalant.",l6:"Son R est une charge : écarte-toi.",mg:"Contourne-le.",cd:"Son Q.",win:"Q raté.",it:"BotRK si son équipe a d'autres tanks."},
+{n:"Brand",wr:48.92,t:"Mage AP burst",tl:"Ton mur bloque son Q (étourdissement).",l1:"Ne reste pas derrière tes sbires.",l3:"Fenêtre : Q en recharge, il n'a aucun dash.",l6:"Son R rebondit : éloigne-toi des cibles proches.",mg:"Flanc.",cd:"Son Q.",win:"Q bloqué.",it:"Wit's End."},
+{n:"Kassadin",wr:48.88,t:"Assassin AP scaling",tl:"Il est très faible avant le 6 : punis-le à fond. Ton mur bloque son Q.",l1:"Agresse et prends les plaques.",l3:"Tout le temps.",l6:"Il roam avec son R.",mg:"Après son 16, il devient dangereux.",cd:"Son R.",win:"Niveaux 1-6.",it:"Build standard."},
+{n:"Aurora",wr:48.73,t:"Mage AP mobile",tl:"Mobile : son W la fait sauter et la rend invisible.",l1:"Ne la poursuis pas dans ses sorts.",l3:"Fenêtre : W utilisé.",l6:"Ne combats pas dans sa zone d'ulti.",mg:"Flanc.",cd:"Son W et son E.",win:"W en recharge.",it:"Wit's End."},
+{n:"Veigar",wr:48.46,t:"Mage AP scaling",tl:"Ton mur bloque son Q (ses cumuls) et son R. Ta tornade et ton E ne doivent pas finir dans sa cage.",l1:"Agresse et mur sur ses Q de farm quand tu peux.",l3:"Fenêtre : cage utilisée.",l6:"Mur sur son R = il perd son exécution.",mg:"Il scale : prends ton avance tôt.",cd:"Sa cage (E) et son R.",win:"Cage utilisée.",it:"Wit's End."},
+{n:"Malphite",wr:48.43,t:"Tank AP",tl:"Ton mur bloque son Q (poke ciblé). Son R est un engage imparable.",l1:"Farm.",l3:"Échange quand son Q est en recharge.",l6:"Garde de l'espace en teamfight.",mg:"Contourne-le.",cd:"Son R.",win:"Duel avec BotRK.",it:"BotRK."},
+{n:"Galio",wr:48.21,t:"Tank AP",tl:"Résistant à la magie, il provoque (W) et engage avec E.",l1:"Lane calme.",l3:"Ne t'approche pas quand il charge son W.",l6:"Son R l'envoie vers ses alliés : ping.",mg:"Contourne-le.",cd:"Son W et son R.",win:"En duel.",it:"BotRK."},
+{n:"Malzahar",wr:47.54,t:"Mage AP suppression",tl:"Son R te supprime (ciblé, impossible à bloquer). Son passif bloque le premier sort.",l1:"Casse son passif avec un Q avant d'échanger.",l3:"Tue ses créatures.",l6:"Son R + son jungler = mort. Ward ta rivière.",mg:"Mercurial s'il est feed.",cd:"Son passif et son R.",win:"R en recharge.",it:"Mercurial Scimitar."},
+{n:"Swain",wr:47.33,t:"Mage AP drain",tl:"Ton mur bloque son E (immobilisation). Ne combats pas en long dans son R.",l1:"Échanges courts.",l3:"Fenêtre : E bloqué ou raté.",l6:"Son R draine et le soigne : recule et reviens.",mg:"Anti-heal.",cd:"Son E et son R.",win:"E raté.",it:"Mortal Reminder."},
+{n:"Yone",wr:46.89,t:"Combattant mixte",tl:"Ton mur ne bloque rien de son kit. Il gagne le duel long grâce à ses dégâts mixtes.",l1:"Prends le niveau 2 en premier.",l3:"Fenêtre : son E en recharge.",l6:"Garde ta tornade pour répondre à son R.",mg:"Évite le duel long en side lane.",cd:"Son E et son Q3.",win:"E en recharge.",it:"Death's Dance."},
+{n:"Viktor",wr:46.85,t:"Mage AP contrôle",tl:"Son W (champ de gravité) étourdit, et ton mur ne bloque pas son laser.",l1:"Échanges courts.",l3:"Fenêtre : W en recharge.",l6:"Sors de son R.",mg:"Flanc.",cd:"Son W.",win:"W utilisé.",it:"Wit's End."},
+{n:"Aurelion Sol",wr:46.35,t:"Mage AP scaling",tl:"Rien de son kit n'est bloqué par ton mur. Il scale très fort.",l1:"Agresse tôt.",l3:"Évite le centre de son trou noir (E).",l6:"Il vole (W) pour roam.",mg:"Ferme la partie.",cd:"Son E.",win:"Tôt.",it:"Wit's End."},
+{n:"Pantheon",wr:45.71,t:"Combattant AD",tl:"Très fort tôt. Son E bloque tes dégâts de face, et son W étourdit (ciblé). Ton mur bloque son Q lancé.",l1:"Ne combats pas : farm.",l3:"Attends la fin de son bouclier.",l6:"Il roam avec son R.",mg:"Après 2 objets, c'est toi le plus fort.",cd:"Son W et son E.",win:"À 2 objets.",it:"Death's Dance."},
+{n:"Lissandra",wr:45.62,t:"Mage AP contrôle",tl:"Son W (immobilisation autour d'elle) et son R ne sont pas bloquables : elle punit chaque dash.",l1:"Farm, mur sur son Q.",l3:"Fenêtre : W en recharge.",l6:"Son R peut te geler : pas d'engage quand elle a W + R.",mg:"Punis-la après son engage.",cd:"Son W et son R.",win:"W et R utilisés.",it:"Mercury's."},
+{n:"Vex",wr:45.10,t:"Mage AP anti-dash",tl:"Chaque dash te marque : elle t'inflige plus de dégâts et récupère sa peur plus vite. Yasuo dashe tout le temps : très dur.",l1:"Farm au Q sans dasher.",l3:"Repère la brume noire (peur prête).",l6:"Son R : reste au-dessus de 60 % de PV.",mg:"Joue pour scale.",cd:"Sa peur.",win:"Peur utilisée.",it:"Mercury's, Wit's End."},
+{n:"Azir",wr:45.01,t:"Mage AP scaling",tl:"Ses soldats ne sont pas bloquables, et son R crée un mur qui te repousse.",l1:"Agresse : il est fragile.",l3:"Fenêtre : E utilisé.",l6:"N'engage pas de face quand il a son R.",mg:"Punis-le avant ses 2 objets.",cd:"Son E et son R.",win:"Tôt.",it:"Build standard."},
+{n:"Taliyah",wr:44.63,t:"Mage AP contrôle",tl:"Dasher dans ses rochers (E) t'étourdit. Avec Yasuo, tu dashes tout le temps : très dangereux.",l1:"Farm sans dasher vers elle.",l3:"Attends que les rochers disparaissent.",l6:"Elle roam avec son mur.",mg:"Contourne ses rochers.",cd:"Son E et son W.",win:"E en recharge.",it:"Wit's End."},
+{n:"Vladimir",wr:44.35,t:"Mage AP sustain",tl:"Son W (mare de sang) esquive ta tornade et ton R. Il se soigne en boucle.",l1:"Agresse tôt : il est faible.",l3:"Fenêtre : W utilisé.",l6:"Pas de R quand il a son W.",mg:"Il scale : ton avance doit venir tôt.",cd:"Son W et son Q chargé.",win:"Avant son 2e objet.",it:"Mortal Reminder."},
+{n:"Annie",wr:44.28,t:"Mage AP burst",tl:"Ton mur bloque son Q, donc son étourdissement s'il est sur le Q. Le W et le R n'y sont pas sensibles.",l1:"Compte ses sorts : tous les 4, le suivant étourdit.",l3:"Fenêtre : étourdissement utilisé.",l6:"Flash + R : reste hors de portée quand elle a son étourdissement.",mg:"Laisse-la gâcher Tibbers ailleurs.",cd:"Son passif et son R.",win:"Étourdissement utilisé.",it:"Mercury's, Wit's End."},
+{n:"Kayle",wr:44.21,t:"Scaling AP/AD",tl:"Faible tôt, monstrueuse en late. Gagne avant son 11.",l1:"All-in dès le niveau 2.",l3:"Prends les plaques.",l6:"Son R rend une cible invulnérable.",mg:"Ferme la partie tôt.",cd:"Son R.",win:"Tôt.",it:"Wit's End."},
+{n:"Riven",wr:41.29,t:"Combattant AD",tl:"Ton pire match-up : rien à bloquer, et elle te domine au contact.",l1:"Ne prends pas ses échanges.",l3:"Bait son E (bouclier) avant d'échanger.",l6:"Son R achève à bas PV.",mg:"Joue avec ton équipe.",cd:"Son E et son W.",win:"Rarement en 1v1.",it:"Death's Dance."}];
+YM.forEach(m=>{m.d=m.wr>=55?1:m.wr>=52?2:m.wr>=48.5?3:m.wr>=46?4:5});
+const YI={};YM.forEach(m=>YI[m.n]=m);
+
+/* ---------- (fonctions reprises) ---------- */
+/* ---------- moteur Yone / Yasuo ---------- */
+function critBuild(P,en,me){
+const fed=en.filter(e=>e.fed);const out=[];const add=(k,why)=>{if(!out.find(o=>o.k===k))out.push({k,why})};
+const fedAPthreat=fed.some(e=>CH[e.n].d==="P"&&(has(e.n,"a")||has(e.n,"p")||has(e.n,"c")));
+const fedADthreat=fed.some(e=>CH[e.n].d==="D"&&(has(e.n,"a")||has(e.n,"f")||has(e.n,"m")));
+const fedHeal=fed.some(e=>has(e.n,"h"));const fedSupp=fed.some(e=>has(e.n,"s"));
+const apHeavy=P.ap>=P.ad+1.5;const adHeavy=P.ad>=P.ap+1.5;
+let boots="zerk",bw="Tes bottes par défaut : la vitesse d'attaque fait tourner ton Q.";
+if(apHeavy&&(P.c>=2.5||fedAPthreat)){boots="merc";bw="Leur équipe est surtout AP"+(fedAPthreat?", avec un AP feed":", avec du contrôle")+" : la ténacité et la RM valent plus que la vitesse d'attaque."}
+else if(adHeavy&&(P.m+P.f)>=3&&fedADthreat){boots="steel";bw="Ils sont surtout AD avec des attaques de base, et l'un d'eux est feed : l'armure t'évite de fondre."}
+add("sbow","Toujours en premier : crit + bouclier Lifeline. Contre "+(P.a>=1?"leurs assassins":"leur burst")+", c'est ce qui t'évite le one-shot.");
+if(P.t>=2.5){add("botrk","Ils ont plusieurs tanks : les dégâts en % de PV actuels du BotRK les font fondre.");add("ldr","À la place de l'IE : contre l'armure empilée, la pénétration vaut plus que les dégâts critiques.")}
+else add("ie","Shieldbow + IE = 100 % de crit grâce à ton passif. Ton plus gros pic de puissance.");
+const defs=[];
+if(fedSupp||(P.s>=1&&P.c>=3))defs.push(["mercs",fedSupp?"Un ennemi feed a une suppression : seul l'actif du Mercurial t'en libère.":"Suppression + beaucoup de contrôle en face : l'actif te sauve d'un enchaînement."]);
+if(fedAPthreat||apHeavy)defs.push(["wits",fedAPthreat?"Un AP est feed : RM + vitesse d'attaque, sans sacrifier tes dégâts.":"Leur équipe est surtout AP : c'est ta réponse."]);
+const bigHeal=en.filter(e=>HEAL.includes(e.n)).map(e=>e.n);
+if(fedHeal||P.h>=2||bigHeal.length)defs.push(["mr",fedHeal?"Un ennemi feed se soigne : sans blessures graves, il te survit. Achète l'Executioner's Calling (composant) dès le prochain retour.":bigHeal.length?bigHeal.join(" et ")+" se soigne énormément : les blessures graves divisent ces soins.":"Plusieurs soigneurs en face : les blessures graves réduisent leurs soins."]);
+if(fedADthreat||P.ad>=P.ap)defs.push(["dd","Leurs dégâts sont surtout AD : Death's Dance étale leur burst et l'efface si tu participes à un kill."]);
+if(P.a>=2||me==="behind")defs.push(["ga",me==="behind"?"Tu es derrière : on va te focus, le GA te laisse une 2e vie en teamfight.":"Deux assassins ou plus : ils te tueront une fois, le GA les force à recommencer."]);
+if(!defs.find(d=>d[0]==="dd")&&P.ad>=1.5)defs.push(["dd","Contre leurs menaces AD restantes."]);
+if(!defs.find(d=>d[0]==="wits")&&P.ap>=1.5)defs.push(["wits","Contre leurs menaces AP restantes."]);
+if(P.p>=3&&P.ad>=1.5&&P.ap>=1.5)defs.push(["jak","Compo mixte et à longue portée : les résistances de Jak'Sho montent pendant le combat."]);
+if(me==="ahead")defs.push(["bt","Tu es devant : plus de dégâts pour transformer ton avance en victoire."]);
+const SC={mercs:fedSupp?10:6,dd:fedADthreat?9:(adHeavy?7:5),wits:fedAPthreat?9:(apHeavy?7:5),mr:fedHeal?8:4.5,ga:P.a>=2?6:(me==="behind"?5.5:3),bt:6.5,jak:2};
+defs.sort((x,y)=>(SC[y[0]]||0)-(SC[x[0]]||0));defs.forEach(d=>add(d[0],d[1]));
+for(const f of[["ga","Ta résurrection pour les teamfights de fin de partie."],["dd","Survie standard."],["bt","Dégâts et vol de vie en fin de partie."],["ldr","Pénétration d'armure contre leurs fronts qui s'épaississent."]]){if(out.length>=6)break;add(f[0],f[1])}
+return{boots,bw,items:out.slice(0,6)}}
+function yoneRunes(P,m){
+const k=m?m.k:"lt";const r2=(m&&m.r2==="bp")||P.a>=2?"bp":"sw";const r3=P.c>=4?"un":"og";const tanky=P.t>=2.5;
+const L=[["Précision",KEY[k]+", Absorption de vie, Légende : alacrité, "+(tanky?"Abattage (Cut Down)":"Baroud d'honneur (Last Stand)")],["Volonté",(r2==="bp"?"Plaques osseuses (Bone Plating)":"Second souffle (Second Wind)")+" + "+(r3==="un"?"Inébranlable (Unflinching)":"Surcroissance (Overgrowth)")],["Fragments","Vitesse d'attaque, Adaptatif, "+(P.c>=4?"Ténacité":"PV évolutifs")]];
+const why=[k==="fleet"?"Jeu de jambes : ton adversaire te poke à distance, le soin te garde en lane.":"Tempo mortel : la rune la plus jouée sur Yone en Émeraude+.",r2==="bp"?"Plaques osseuses : contre le burst, ça réduit les premiers gros coups.":"Second souffle : tu régénères après la poke."];
+if(r3==="un")why.push("Inébranlable + Ténacité : leur équipe a beaucoup de contrôle.");if(tanky)why.push("Abattage : plus de dégâts contre les cibles avec beaucoup de PV.");
+return{L,why}}
+function feedTips(en){
+return en.filter(e=>e.fed).map(e=>{const c=CH[e.n],n=esc(e.n),t=c.t;let s;
+if(t.includes("s"))s=n+" est feed et a une suppression : Mercurial plus tôt. Ne joue jamais à sa portée sans être sûr de son R.";
+else if(t.includes("a")&&c.d==="D")s=n+" (assassin AD) est feed : objet d'armure plus tôt, Fatigue dès qu'il saute. Ne marche jamais seul dans le brouillard.";
+else if(t.includes("a"))s=n+" (assassin AP) est feed : RM plus tôt, Guardian Angel/Zhonya. Reste près de ton équipe.";
+else if(t.includes("m"))s=n+" (tireur) est feed : attends qu'il gâche son Flash ou son dash, puis plonge-le.";
+else if(t.includes("t"))s=n+" (tank) est feed : ne le frappe pas en premier, contourne-le pour atteindre les carries.";
+else if(t.includes("f"))s=n+" (combattant) est feed : évite les duels longs et garde tes distances.";
+else if(t.includes("e"))s=n+" (support enchanteur) est feed : ses boucliers annulent les combos. Attends qu'il les utilise.";
+else s=n+" (mage) est feed : RM plus tôt, et engage-le de flanc après son contrôle.";
+if(t.includes("h"))s+=" Il se soigne : il faut des blessures graves dans l'équipe.";return s})}
+function fiche(m){
+return '<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Yone contre '+esc(m.n)+'</h2><span>'+diff(m.d)+' <strong>'+DL[m.d]+'</strong></span></div>'+
+'<p class="small" style="margin-top:6px">'+esc(m.t)+(m.n==="Yone"||m.n==="Jayce"?" · stats op.gg non disponibles":' · Yone gagne <span class="wr">'+m.wr.toFixed(1).replace(".",",")+' %</span> de ses parties (op.gg Émeraude+, 26.23)')+'</p>'+
+'<p><strong>'+esc(m.tl)+'</strong></p><dl style="margin:0">'+[["Niveaux 1-2",m.l1],["Niveaux 3-5",m.l3],["Niveau 6+",m.l6],["Mid/late game",m.mg],["À surveiller",m.cd],["Ta fenêtre",m.win],["Build",m.it]].map(r=>'<div class="phase"><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl>'+
+'<p class="small" style="margin-top:8px">Départ : '+ST[m.st]+' · '+SU[m.su]+' · '+KEY[m.k]+'</p></div>'}
+const inv=(boots,items,label)=>'<div class="inv">'+[{k:boots}].concat(items).map((s,i)=>'<div class="slot '+IT[s.k].c+'" style="animation-delay:'+i*40+'ms"><i>'+(i===0?"Bottes":(label||"Objet ")+i)+'</i>'+(ICON.i[IT[s.k].n.toLowerCase()]?ii(IT[s.k].n,"si2"):'<b>'+esc(IT[s.k].s)+'</b>')+'<span>'+esc(IT[s.k].n)+'</span></div>').join("")+'</div>';
+const why=(boots,bw,items)=>'<h3>Pourquoi cet ordre</h3><ol class="why"><li>'+ii(IT[boots].n,"wi")+'<strong>'+IT[boots].n+'</strong> : '+esc(bw)+'</li>'+items.map(i=>'<li>'+ii(IT[i.k].n,"wi")+'<strong>'+IT[i.k].n+'</strong> : '+esc(i.why)+' <span class="small">'+esc(IT[i.k].w)+'</span></li>').join("")+'</ol>';
+
+/* ---------- moteur mages (Veigar, Mel) ---------- */
+function mageBuild(champ,P,en,me){
+const b=BONUS[champ];const out=[];const add=(k,w)=>{if(!out.find(o=>o.k===k))out.push({k,why:w})};
+const fedAss=en.some(e=>e.fed&&has(e.n,"a"));
+let boots="sorc",bw="Pénétration magique : le choix par défaut.";
+if(P.c>=3&&P.ap>=P.ad){boots="merc";bw="Beaucoup de contrôle et de dégâts AP en face : la ténacité te sauve."}
+else if(fedAss&&P.ad>P.ap){boots="steel";bw="Un assassin AD est feed : l'armure t'évite le one-shot."}
+add(b.core[1],"Premier objet : ton burst principal.");
+if(P.a>=1||fedAss)add("zhon","Assassin(s) en face : Zhonya en 2e. Active-le quand ils te sautent dessus, ton équipe les punit.");
+add(b.core[2],"Ton 2e pic de dégâts.");add(b.core[3]||"rab","Multiplie tes dégâts.");
+if(P.t>=2)add("void","Ils ont des tanks qui empilent la RM : la pénétration en % devient indispensable.");
+if(P.p>=2||en.some(e=>e.fed&&CH[e.n].d==="P"))add("bans","Leur poke/burst AP : le bouclier bloque leur sort clé.");
+for(const f of["zhon","void","rab","bans"]){if(out.length>=5)break;add(f,"Pour finir le build.")}
+return{boots,bw,items:out.slice(0,5)}}
+
+/* ---------- moteur jungle ---------- */
+function yiBuild(P,en,me){
+const out=[];const add=(k,w)=>{if(!out.find(o=>o.k===k))out.push({k,why:w})};
+const fed=en.filter(e=>e.fed);const fedAP=fed.some(e=>CH[e.n].d==="P");const fedAD=fed.some(e=>CH[e.n].d==="D");
+let boots="zerk",bw="Vitesse d'attaque pour ton clear et tes duels.";
+if(P.c>=3||P.ap>=P.ad+1){boots="merc";bw="Beaucoup de contrôle ou d'AP en face. Yi meurt dès qu'il est bloqué, la ténacité est vitale (et les Mercury's ont un très bon taux de victoire sur Yi en ce moment)."}
+else if(P.m>=2&&P.ad>=P.ap+1.5){boots="steel";bw="Plusieurs tireurs AD : l'armure contre les attaques de base."}
+add("kraken","Premier objet dans presque toutes les parties : ton gros pic de clear et de duel.");
+if(P.t>=2){add("guinsoo","Plusieurs tanks : la build à l'impact (on-hit) les fait fondre.");add("botrk","% des PV actuels : le meilleur objet contre les cibles avec beaucoup de PV.")}
+else{add("coll","Compo plutôt fragile : la Collector achève les cibles basses et lance tes resets de R.");add(P.t>=1?"ldr":"ie",P.t>=1?"Un tank en face : la pénétration d'armure t'évite de taper dans le vide.":"Plus de critique et plus de dégâts critiques : tu nettoies les teamfights.")}
+const d=[];
+if(fed.some(e=>has(e.n,"s"))||P.s>=1)d.push(["mercs",9,"Une suppression en face (Malzahar, Skarner, Warwick, Urgot) : l'actif te libère et te laisse jouer."]);
+if(fedAD||P.ad>=P.ap+1)d.push(["dd",fedAD?8.5:6,"Burst AD en face : Death's Dance garde Yi en vie pendant ses resets."]);
+if(fedAP||P.ap>=P.ad+1)d.push(["wits",fedAP?8.5:6,"Dégâts AP en face : RM + vitesse d'attaque, sans perdre en dégâts."]);
+d.push(["ga",P.c>=3||me==="behind"?7:5,"Yi est la cible numéro 1 des teamfights : une 2e vie."]);
+if(P.a>=2)d.push(["sbow",6.5,"Contre plusieurs assassins : le bouclier Lifeline évite le one-shot."]);
+if(me==="ahead")d.push(["hex",6.8,"Tu es devant : encore plus de vitesse après ton R pour enchaîner les resets."]);
+d.sort((a,b)=>b[1]-a[1]).forEach(x=>add(x[0],x[2]));
+for(const f of["ga","dd","wits","ie"]){if(out.length>=6)break;add(f,"Pour finir le build.")}
+return{boots,bw,items:out.slice(0,6)}}
+function amuBuild(P,en,me){
+const out=[];const add=(k,w)=>{if(!out.find(o=>o.k===k))out.push({k,why:w})};
+const fed=en.filter(e=>e.fed);
+let boots=P.ap>P.ad?"merc":"steel",bw=P.ap>P.ad?"Leur équipe est plutôt AP : RM + ténacité.":"Leur équipe est plutôt AD : armure + réduction des dégâts des attaques.";
+if(P.c>=3&&P.ap>=P.ad-1){boots="merc";bw="Beaucoup de contrôle en face : la ténacité te laisse lancer ton R."}
+if(me==="behind"){add("sunf","Tu es derrière : commence par Sunfire pour survivre à tes engages, puis Liandry's.");add("liand","Tes dégâts de zone en % des PV.")}
+else{add("liand","Premier objet le plus joué : ta brûlure en % des PV max sur toute leur équipe.");add("sunf","Ton 2e objet : tanky, et accélère ton clear.")}
+const d=[];
+d.push(["abys",P.ap>=P.ad?8:6.5,"Le 3e objet avec le meilleur taux de victoire : RM, et il réduit la RM des ennemis autour de toi. Tes dégâts et les attaques magiques de Yone en profitent."]);
+if(P.h>=1.5||en.some(e=>HEAL.includes(e.n)))d.push(["thorn",7.5,"Ils se soignent : Thornmail applique les blessures graves à ceux qui te frappent."]);
+if(P.m>=1&&P.ad>=P.ap)d.push(["frozen",fed.some(e=>has(e.n,"m"))?8:6,"Tireur(s) en face : réduit leur vitesse d'attaque autour de toi."]);
+if(P.ap>=P.ad+1||fed.some(e=>CH[e.n].d==="P"))d.push(["kaenic",7,"Gros burst AP en face : le bouclier anti-magie l'absorbe."]);
+if(fed.some(e=>has(e.n,"m")&&CH[e.n].d==="D"))d.push(["rand",6.8,"Un tireur crit est feed : réduit ses dégâts critiques."]);
+d.push(["jak",5,"Résistances qui montent pendant le combat : polyvalent contre une compo mixte."]);
+d.sort((a,b)=>b[1]-a[1]).forEach(x=>add(x[0],x[2]));
+for(const f of["thorn","jak","kaenic"]){if(out.length>=6)break;add(f,"Pour finir le build.")}
+return{boots,bw,items:out.slice(0,6)}}
+
+function jgVerdict(me,opp){
+const j=JG[opp];if(!j)return null;const d=j[2];const cc=has(opp,"c")||has(opp,"s");const wr=me==="Master Yi"?j[0]:j[1];const L=[];let inv;
+if(me==="Master Yi"){
+inv=d===1?["ok","Tu peux l'invader","Il est faible tôt. Dès le niveau 3-4, vole ses camps du côté où ta lane a la prio (idéalement le mid, côté Yone)."]:d===2?["","Invade avec info seulement","Seulement si les lanes de ce côté ont la prio et que tu l'as vu de l'autre côté de la carte."]:["hot","Ne l'invade pas","Ne le combats pas avant ton Kraken. C'est lui qui va venir : ward ton entrée de jungle et farm du côté opposé au sien."];
+L.push(d===3?"Évite la scuttle à 50/50 tôt : laisse-la et prends des camps ailleurs.":"Après Kraken + niveau 6, tu gagnes la plupart des duels.");
+if(cc)L.push("Il a du contrôle : en duel, garde ton Q pour esquiver son sort clé au lieu d'engager avec. Mercury's conseillées.")}
+else{
+inv=d===3?["hot","Il va t'invader","Il cherchera à te prendre pendant ton premier clear (vers ton 3e ou 4e camp). Commence du côté de la lane qui a la prio, ward ton buff opposé, et appelle Yone s'il entre."]:d===2?["","Duel équilibré","Ton W (dégâts en % des PV) gagne les combats longs. Ne prends pas de duel quand ton Q (bandage) est en recharge."]:["ok","Course au niveau 6","Il farm comme toi. Contre-invade possible à deux avec Yone quand le mid a la prio."];
+L.push("Ton R gagne n'importe quel teamfight si tu touches plusieurs ennemis : garde-le pour ça plutôt que pour un 1v1.")}
+L.unshift(j[3]);
+return{wr,inv,L}}
+function gankPlan(){
+const scores=[];const lanes=[["top","Top",["top"]],["mid","Mid",["mid"]],["bot","Bot",["adc","sup"]]];
+for(const[id,name,ks]of lanes){let s=0;const r=[];
+const allyCC=ks.some(k=>S.a[k]&&(has(S.a[k],"c")||has(S.a[k],"x")))||id==="mid";
+if(allyCC){s+=2;r.push(id==="mid"?"Yone a du contrôle (Q3, R) pour suivre":"ton allié a du contrôle pour suivre")}
+const imm=ks.filter(k=>S.e[k]&&!MOBILE.includes(S.e[k])&&!has(S.e[k],"a")&&!has(S.e[k],"x"));
+if(imm.length){s+=1;r.push(imm.map(k=>S.e[k]).join(" et ")+" sans dash pour fuir")}
+const fed=ks.filter(k=>S.e[k]&&st("e",k)==="feed");if(fed.length){s+=1;r.push(fed.map(k=>S.e[k]).join(" et ")+" feed : gros shutdown, mais il fait mal")}
+if(id==="mid"&&S.a.mid==="Yone"&&MI[S.e.mid]){const dd=MI[S.e.mid].d;if(dd>=4){s+=1;r.push("match-up dur pour Yone : un gank l'aide énormément")}else if(dd<=2){s+=1;r.push("Yone gagne déjà sa lane : un gank = kill quasi sûr")}}
+if(S.a.jgl==="Master Yi"&&allyCC)s+=1;
+scores.push({name,s,r})}
+return scores.sort((a,b)=>b.s-a.s)}
+const DUO={
+"Yone|Amumu":{c:"R d'Amumu → R de Yone",p:"Le meilleur duo des quatre. Amumu immobilise toute la zone, ton R touche alors à coup sûr toute leur équipe. Bonus : le passif d'Amumu ajoute des dégâts bruts sur les dégâts magiques, et une attaque sur deux de Yone est magique.",g:"Avant le 6, Amumu ganke mid seulement si Yone a son Q3 chargé pour suivre son Q. Après son 6, mid devient la meilleure lane à ganker : son R + ton R = kill.",t:"Amumu engage, Yone suit tout de suite. Si Amumu rate son R, Yone ne lance pas le sien : vous reculez."},
+"Yone|Master Yi":{c:"R de Yone → Yi entre",p:"Deux carries qui scalent, mais Yi n'a aucun contrôle : c'est Yone qui immobilise pour lui.",g:"Yi est faible tôt : il ganke mid après son Kraken et son niveau 6, quand Yone a son Q3 ou son R. Avant ça, Yone garde la prio mid pour que Yi puisse farm et invader tranquille.",t:"Yone R sur les carries, Yi entre pendant qu'ils sont en l'air. Yi garde son Q pour esquiver leur gros contrôle."},
+"Yasuo|Amumu":{c:"R d'Amumu, puis Q3 → R de Yasuo",p:"Amumu n'a pas de projection en l'air : ton R doit venir de ta tornade (Q3) lancée sur les cibles immobilisées par Amumu.",g:"Amumu ganke mid quand ton Q3 est chargé.",t:"Amumu immobilise, Yasuo lance sa tornade dans le groupe, puis R."},
+"Yasuo|Master Yi":{c:"Q3 de Yasuo → Yi entre",p:"Duo très agressif mais sans engage : sans tornade, vous n'avez aucun contrôle.",g:"Yi ganke mid après son Kraken, quand ta tornade est chargée.",t:"Attendez que leur contrôle soit utilisé, puis entrez ensemble."},
+"Veigar|Amumu":{c:"R d'Amumu → cage de Veigar",p:"Deux grosses zones de contrôle : la cage autour de l'endroit où Amumu a immobilisé leur équipe, c'est un teamfight gagné.",g:"Veigar pose sa cage derrière l'ennemi, Amumu arrive par l'autre côté.",t:"Amumu R, cage autour, Veigar achève au R."},
+"Veigar|Master Yi":{c:"Cage de Veigar → Yi entre",p:"La cage donne à Yi le contrôle qui lui manque.",g:"Gank mid après son Kraken : cage sur leur chemin de fuite.",t:"Veigar cage leur ligne arrière, Yi nettoie."},
+"Mel|Amumu":{c:"R d'Amumu → E de Mel",p:"Mel pose ses marques sur les cibles immobilisées, puis son R les fait exploser.",g:"Amumu ganke mid quand Mel a son E (immobilisation) pour suivre.",t:"Amumu engage, Mel déverse ses sorts sur le groupe immobilisé."},
+"Mel|Master Yi":{c:"E de Mel → Yi entre",p:"Mel pique, Yi nettoie les cibles affaiblies.",g:"Gank mid après le Kraken de Yi, Mel immobilise avec son E.",t:"Mel poke avant le combat, Yi entre sur les cibles basses."}};
+
+/* ---------- état partagé ---------- */
+const SL=["top","jgl","mid","adc","sup"];
+const LBL={top:"Top",jgl:"Jungle",mid:"Mid",adc:"ADC",sup:"Support"};
+const STATES=["","feed","behind"];
+const STL={"":"Normal",feed:"Feed",behind:"Derrière"};
+const blank=()=>({a:{top:"",jgl:"Amumu",mid:"Yone",adc:"",sup:""},e:{top:"",jgl:"",mid:"",adc:"",sup:""},f:{},t:0});
+let S=blank(),ROLE="mid";
+function clean(x){
+if(!x||typeof x!=="object")return null;const o=blank();
+for(const k of SL){const av=x.a&&x.a[k],ev=x.e&&x.e[k];
+if(typeof av==="string"&&(av===""||CH[av]))o.a[k]=av;
+if(typeof ev==="string"&&(ev===""||CH[ev]))o.e[k]=ev;
+for(const sd of["a","e"]){const v=x.f&&x.f[sd+k];if(v==="feed"||v==="behind")o.f[sd+k]=v}}
+if(!JGS.includes(o.a.jgl))o.a.jgl="Amumu";
+if(!MIDS.includes(o.a.mid))o.a.mid="Yone";
+o.t=typeof x.t==="number"&&isFinite(x.t)?x.t:0;return o}
+try{const x=JSON.parse(localStorage.getItem("duo-av")||"null");if(x)S=clean(x)||S;ROLE=localStorage.getItem("duo-role")||"mid"}catch(e){}
+let ROOM=null;
+const st=(sd,k)=>S.f[sd+k]||"";
+const meOf=k=>st("a",k)==="feed"?"ahead":st("a",k)==="behind"?"behind":"even";
+const save=()=>{try{localStorage.setItem("duo-av",JSON.stringify(S));localStorage.setItem("duo-role",ROLE)}catch(e){}};
+function changed(){S.t=Math.max(Date.now(),S.t+1);save();share();renderAll()}
+function share(){if(ROOM)ROOM.presence({s:S,r:ROLE}).catch(()=>{})}
+
+/* ---------- analyse ---------- */
+function prof(side){
+const P={ad:0,ap:0,a:0,t:0,h:0,c:0,s:0,p:0,m:0,f:0,e:0,x:0,n:0,early:0,late:0};
+SL.forEach(k=>{const n=S[side][k];if(!n||!CH[n])return;const c=CH[n];const s=st(side,k);const w=s==="feed"?1.5:s==="behind"?.6:1;P.n++;
+if(c.d==="D")P.ad+=w;else if(c.d==="P")P.ap+=w;else{P.ad+=w/2;P.ap+=w/2}
+for(const t of c.t)if(P[t]!==undefined)P[t]+=w;
+P.early+=(EARLY.includes(n)?3:LATE.includes(n)?1:2)*w;P.late+=(LATE.includes(n)?3:EARLY.includes(n)?1:2)*w});
+P.mid=(P.early+P.late)/2+(P.x+P.c)*.3;return P}
+const enemies=()=>SL.map(k=>({k,n:S.e[k],fed:st("e",k)==="feed",behind:st("e",k)==="behind"})).filter(e=>e.n&&CH[e.n]);
+
+/* ---------- recherche par nom ---------- */
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+const ALIAS={maitreyi:"Master Yi",maitre:"Master Yi",yi:"Master Yi",j4:"Jarvan IV",tf:"Twisted Fate",mf:"Miss Fortune",asol:"Aurelion Sol",ww:"Warwick",mundo:"Dr. Mundo",kog:"Kog'Maw",nunu:"Nunu & Willump",tk:"Tahm Kench",lb:"LeBlanc",gp:"Gangplank",heimer:"Heimerdinger",ez:"Ezreal",morde:"Mordekaiser",voli:"Volibear",kassa:"Kassadin",cass:"Cassiopeia",cait:"Caitlyn",blitz:"Blitzcrank",naut:"Nautilus",fiddle:"Fiddlesticks",hec:"Hecarim",kha:"Kha'Zix",rek:"Rek'Sai",cho:"Cho'Gath",bel:"Bel'Veth",vel:"Vel'Koz",ksante:"K'Sante",kaisa:"Kai'Sa",xin:"Xin Zhao",lee:"Lee Sin",renata:"Renata Glasc",aurelion:"Aurelion Sol",wu:"Wukong",tryn:"Tryndamere",trist:"Tristana",sej:"Sejuani",liss:"Lissandra",malz:"Malzahar",ori:"Orianna"};
+const NN=NAMES.map(n=>[n,norm(n)]);
+function search(q){q=norm(q);if(!q)return[];const out=[];
+for(const[a,n]of Object.entries(ALIAS))if(a.startsWith(q)&&!out.includes(n))out.push(n);
+for(const[n,k]of NN)if(k.startsWith(q)&&!out.includes(n))out.push(n);
+for(const[n,k]of NN)if(k.includes(q)&&!out.includes(n))out.push(n);
+return out.slice(0,6)}
+function cbHTML(sd,k){const v=S[sd][k];return'<div class="cb'+(v&&ICON.c[v]?" hasi":"")+'">'+(v?ci(v,"cbi"):"")+'<input type="text" id="'+sd+'-'+k+'" data-cb="'+sd+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="Tape un nom…" autocomplete="off" spellcheck="false" aria-label="'+(sd==="a"?"Allié ":"Ennemi ")+LBL[k]+'"><div class="sug" role="listbox"></div></div>'}
+function pickChamp(sd,k,n){S[sd][k]=n;changed()}
+
+/* ---------- rendus ---------- */
+const stBtn=(sd,k)=>{const s=st(sd,k);return'<button class="stt '+(s||"n")+'" data-st="'+sd+k+'" aria-label="État de '+esc(S[sd][k]||LBL[k])+' : '+STL[s]+'">'+STL[s]+'</button>'};
+function renderBoard(){
+const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.cb)return;
+document.getElementById("us").innerHTML=SL.map(k=>'<div class="slotrow"><label>'+LBL[k]+(k==="mid"?'<br><span class="who">Alvyn</span>':k==="jgl"?'<br><span class="who">Loan</span>':"")+'</label>'+(k==="mid"?'<div class="chs">'+MIDS.map(n=>'<button data-mid="'+esc(n)+'" aria-pressed="'+(S.a.mid===n)+'">'+ci(n,"bi")+esc(n)+'</button>').join("")+'</div>':k==="jgl"?'<div class="chs">'+JGS.map(n=>'<button data-jgl="'+esc(n)+'" aria-pressed="'+(S.a.jgl===n)+'">'+ci(n,"bi")+(n==="Master Yi"?"Maître Yi":n)+'</button>').join("")+'</div>':cbHTML("a",k))+'</div>').join("");
+document.getElementById("them").innerHTML=SL.map(k=>'<div class="slotrow"><label for="e-'+k+'">'+LBL[k]+'</label>'+cbHTML("e",k)+'</div>').join("");
+}
+function renderLive(){
+const row=(sd,k)=>{const n=S[sd][k];if(!n)return"";return'<div class="lrow"><span class="lname">'+ci(n,"li")+'<strong>'+esc(n)+'</strong> <span class="small">'+LBL[k]+(sd==="a"&&k==="mid"?" · Alvyn":sd==="a"&&k==="jgl"?" · Loan":"")+'</span></span>'+stBtn(sd,k)+'</div>'};
+const us=SL.map(k=>row("a",k)).join(""),th=SL.map(k=>row("e",k)).join("");
+document.getElementById("live").innerHTML='<div class="board"><div class="team us"><h3>Vous</h3>'+(us||'<p class="small">Remplis la draft.</p>')+'</div><div class="team them"><h3>Eux</h3>'+(th||'<p class="small">Remplis la draft.</p>')+'</div></div>';
+const L=[];const U=prof("a"),T=prof("e");
+const fe=SL.filter(k=>S.e[k]&&st("e",k)==="feed"),fa=SL.filter(k=>S.a[k]&&st("a",k)==="feed"),be=SL.filter(k=>S.e[k]&&st("e",k)==="behind"),ba=SL.filter(k=>S.a[k]&&st("a",k)==="behind");
+if(!fe.length&&!fa.length&&!be.length&&!ba.length){document.getElementById("liveout").innerHTML='<p class="small" style="margin-top:12px">Personne n\'est marqué feed ou derrière pour l\'instant.</p>';return}
+const score=fa.length-ba.length-(fe.length-be.length);
+L.push(["note",score>0?"Vous êtes devant : jouez les objectifs (dragon, grubs, héraut) dès que vous avez la prio, et forcez les combats autour de vos joueurs feed.":score<0?"Ils sont devant : pas de combat à 50/50. Farmez, wardez votre jungle, et attendez l'erreur (un ennemi feed qui se balade seul = shutdown).":"Partie équilibrée : le prochain objectif décide. Préparez-le une minute avant."]);
+fa.forEach(k=>{const n=S.a[k];L.push(["note",n+" est feed : "+(k==="mid"?"Alvyn, prends la side lane avec vision et mets la pression ; Loan, joue près du mid pour transformer son avance en objectifs.":k==="jgl"?"Loan, envahis la jungle ennemie avec la prio de tes lanes, et prends les objectifs.":"jouez autour de lui : objectifs de son côté, et Loan ganke sa lane pour accélérer sa victoire.")])});
+ba.forEach(k=>{const n=S.a[k];L.push(["alert",n+" est derrière : "+(k==="mid"?"Alvyn, va voir le guide « Quand je suis derrière » : farm, pas de 1v1, Guardian Angel plus tôt.":k==="jgl"?"Loan, farm tes camps en sécurité et ne fais que les ganks sûrs. Garde ton Châtiment pour les objectifs.":"ne ganke pas sa lane pour rien, mais protège-le si leur jungler vient. Il ne doit pas donner plus.")])});
+feedTips(enemies()).forEach(t=>L.push(["alert",t]));
+be.forEach(k=>L.push(["note",S.e[k]+" est derrière : c'est la cible à punir. Loan, ganke ou envahis de son côté ; en teamfight, focus-le en premier."]));
+L.push(["note","Alvyn : ton build a été mis à jour (onglet Alvyn). Loan : le tien aussi (onglet Loan)."]);
+document.getElementById("liveout").innerHTML='<h3 style="margin-top:16px">Comment jouer maintenant</h3>'+L.map(x=>'<div class="'+x[0]+'">'+esc(x[1])+'</div>').join("");
+}
+function phaseVerdict(){const U=prof("a"),T=prof("e");const ph=[["Early",U.early/Math.max(U.n,1),T.early/Math.max(T.n,1)],["Mid game",U.mid/Math.max(U.n,1),T.mid/Math.max(T.n,1)],["Late",U.late/Math.max(U.n,1),T.late/Math.max(T.n,1)]];return{U,T,ph}}
+const verdict=(u,t)=>Math.abs(u-t)<.25?["","Équilibré",0]:u>t?["u","Avantage vous",1]:["t","Avantage eux",-1];
+function renderCmp(){
+const{U,T,ph}=phaseVerdict();
+if(!T.n){document.getElementById("cmp").innerHTML='<p class="small">Choisis au moins un ennemi pour voir la comparaison.</p>';return}
+const rows=[["Dégâts AD",U.ad,T.ad],["Dégâts AP",U.ap,T.ap],["Engage",U.x,T.x],["Tanks",U.t,T.t],["Contrôle",U.c+U.s,T.c+T.s],["Assassins",U.a,T.a],["Poke",U.p,T.p],["Soins",U.h,T.h]];
+const mx=Math.max(3,...rows.flatMap(r=>[r[1],r[2]]));
+const adU=Math.round(U.ad/Math.max(U.ad+U.ap,.01)*100),adT=Math.round(T.ad/Math.max(T.ad+T.ap,.01)*100);
+const tips=[];
+if(U.x<1&&T.x>=1)tips.push("Vous n'avez pas d'engage alors qu'eux en ont : jouez en réaction, laissez-les entrer puis punissez.");
+if(S.a.jgl==="Amumu")tips.push("Amumu est votre engage : Alvyn garde son R pour le lancer juste après celui de Loan.");
+if(S.a.jgl==="Master Yi"&&U.c<2)tips.push("Avec Maître Yi, votre équipe manque de contrôle : la tornade ou le R d'Alvyn servent à immobiliser pour Loan.");
+if(adT>=75)tips.push("Ils sont presque full AD ("+adT+" %) : l'armure est très rentable pour toute votre équipe.");
+if(adT<=35)tips.push("Ils sont surtout AP ("+(100-adT)+" % AP) : la RM est très rentable pour toute votre équipe.");
+if(adU>=80)tips.push("Vous êtes presque full AD : leurs tanks vont empiler l'armure. Les dégâts magiques de Yone et d'Amumu équilibrent un peu.");
+if(T.h>=2)tips.push("Ils ont beaucoup de soins : il faut au moins deux joueurs avec des blessures graves.");
+document.getElementById("cmp").innerHTML=
+'<div class="phases">'+ph.map(p=>{const v=verdict(p[1],p[2]);return'<div class="ph '+v[0]+'"><span class="small">'+p[0]+'</span><strong>'+v[1]+'</strong></div>'}).join("")+'</div>'+
+'<div class="mrow"><b>Type de dégâts</b><span><strong style="color:var(--blue)">Vous</strong> : '+adU+' % AD · '+(100-adU)+' % AP</span><span><strong style="color:var(--red)">Eux</strong> : '+adT+' % AD · '+(100-adT)+' % AP</span></div>'+
+rows.map(r=>'<div class="mrow"><b>'+r[0]+'</b><div class="hb u"><i style="width:'+Math.min(100,r[1]/mx*100)+'%"></i></div><div class="hb t"><i style="width:'+Math.min(100,r[2]/mx*100)+'%"></i></div></div>').join("")+
+'<p class="small" style="margin-top:6px">Barres bleues : vous. Rouges : eux. Un champion feed compte 1,5, un champion derrière 0,6. Avantage par phase : estimation selon les champions connus pour être forts tôt ou pour scaler.</p>'+
+(tips.length?'<h3 style="margin-top:14px">Ce que ça veut dire</h3>'+tips.map(t=>'<div class="note">'+esc(t)+'</div>').join(""):"");
+}
+function renderFlow(){
+const{U,T,ph}=phaseVerdict();const mid=S.a.mid,jg=S.a.jgl,opp=S.e.mid,ojg=S.e.jgl;
+const mf=mid==="Yone"?MI[opp]:mid==="Yasuo"?YI[opp]:null;const V=ojg?jgVerdict(jg,ojg):null;const d=DUO[mid+"|"+jg];const G=gankPlan();
+const v=ph.map(p=>verdict(p[1],p[2]));
+const steps=[
+["Niveaux 1 à 3","0-3 min",[(mf?"Alvyn : "+mf.l1:"Alvyn : choisis le mid ennemi pour ton plan de lane."),(jg==="Master Yi"?"Loan : full clear (Red → Krugs → Raptors → Loups → Blue → Gromp), pas de combat sur la scuttle contre un jungler agressif.":"Loan : full clear en commençant du côté opposé à la lane à ganker."),V?"Jungle ennemie : "+V.inv[1]+". "+V.inv[2]:""]],
+["Niveaux 3 à 6","3-8 min",[(mf?"Alvyn : "+mf.l3:""),"Loan : premier gank en priorité sur "+G[0].name+(G[0].r.length?" ("+G[0].r.join(", ")+")":"")+".","Premier objectif : les grubs si top et mid ont la prio, le dragon si bot et mid l'ont.",v[0][2]<0?"Ils sont plus forts tôt : pas d'objectif à 50/50.":v[0][2]>0?"Vous êtes plus forts tôt : forcez la scuttle et le premier objectif.":""]],
+["Après le niveau 6","8-14 min",[(mf?"Alvyn : "+mf.l6:""),jg==="Amumu"?"Loan : chaque fois que ton R est disponible, va ganker. "+d.g:"Loan : après ton Kraken, cherche les combats où tu peux enchaîner les resets. "+d.g,"Combo duo : "+d.c+"."]],
+["Mid game","14-25 min",[(mf?"Alvyn : "+mf.mg:""),d.t,v[1][2]>0?"Votre compo est meilleure en mid game : groupez-vous pour les dragons et le héraut.":v[1][2]<0?"Ils sont plus forts en mid game : jouez les side lanes avec vision, évitez le 5v5 frontal.":"Mid game équilibré : la vision autour du prochain objectif décide."]],
+["Late game","25 min et +",[v[2][2]>0?"Vous scalez mieux : pas de prise de risque, le temps joue pour vous.":v[2][2]<0?"Ils scalent mieux : forcez le baron et fermez la partie avant que leurs carries soient complets.":"Late équilibré : un seul pick avant le baron décide.",(mf?"Alvyn : "+mf.win:""),jg==="Amumu"?"Loan : ton R sur 3 ennemis ou plus gagne le combat, même en retard d'or.":"Loan : entre dans le combat seulement quand leur gros contrôle a été utilisé."]]];
+document.getElementById("flow").innerHTML=(!S.e.mid&&!S.e.jgl?'<p class="small">Remplis au moins le mid et le jungler ennemis pour un déroulé précis.</p>':"")+'<div class="tl">'+steps.map(s=>'<div class="tstep"><div class="tt"><strong>'+s[0]+'</strong><span class="small">'+s[1]+'</span></div><ul>'+s[2].filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>').join("")+'</div>';
+}
+function ficheG(champ,m){
+const statTxt=(m.n==="Yone"&&champ==="Yone")||m.n==="Jayce"?" · stats op.gg non disponibles":' · '+esc(champ)+' gagne <span class="wr">'+m.wr.toFixed(1).replace(".",",")+' %</span> de ses parties (op.gg Émeraude+, 26.23)';
+return'<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0" class="vs">'+ci(champ,"vi")+esc(champ)+' <span class="small">contre</span> '+ci(m.n,"vi")+esc(m.n)+'</h2><span>'+diff(m.d)+' <strong>'+DL[m.d]+'</strong></span></div>'+
+'<p class="small" style="margin-top:6px">'+esc(m.t)+statTxt+'</p><p><strong>'+esc(m.tl)+'</strong></p><dl style="margin:0">'+[["Niveaux 1-2",m.l1],["Niveaux 3-5",m.l3],["Niveau 6+",m.l6],["Mid/late game",m.mg],["À surveiller",m.cd],["Ta fenêtre",m.win],["Build",m.it]].map(r=>'<div class="phase"><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl>'+
+(m.st?'<p class="small" style="margin-top:8px">Départ : '+ST[m.st]+' · '+SU[m.su]+' · '+KEY[m.k]+'</p>':"")+'</div>'}
+function renderMid(){
+document.getElementById("pick-mid").innerHTML='<h2>Alvyn joue :</h2><div class="chs big">'+MIDS.map(n=>'<button data-mid="'+esc(n)+'" aria-pressed="'+(S.a.mid===n)+'">'+ci(n,"bi")+esc(n)+'</button>').join("")+'</div>'+(st("a","mid")?'<p class="small">État dans la game : <strong>'+STL[st("a","mid")]+'</strong> (modifiable dans Partie → En jeu).</p>':"");
+const T=prof("e"),en=enemies(),me=meOf("mid"),champ=S.a.mid,opp=S.e.mid;
+let h='<h2>'+esc(champ)+(opp?' contre '+esc(opp):"")+'</h2>';
+if(!T.n)h+='<p class="small">Remplis l\'équipe ennemie dans Partie : le build s\'adapte.</p>';
+if(champ==="Yone"||champ==="Yasuo"){
+const B=critBuild(T,en,me);h+=inv(B.boots,B.items);
+if(champ==="Yone"){const m=MI[opp];const R=yoneRunes(T,m);const su=m?m.su:"exh",stt=m?m.st:"bow";
+h+='<div class="cards"><div class="card"><h3>Runes</h3>'+R.L.map(r=>'<p><strong>'+r[0]+'</strong> : '+esc(r[1])+'</p>').join("")+'<p class="small">'+R.why.map(esc).join(" ")+'</p></div><div class="card"><h3>Sorts et départ</h3><p><strong>'+SU[su]+'</strong></p><p class="small">'+SUW[su]+'</p><p><strong>'+ST[stt]+'</strong></p><p class="small">'+STW[stt]+'</p><p class="small">Q > E > W (Q au 1, W au 2, E au 3).</p></div></div>'}
+else h+=bonusCards("Yasuo");
+h+=why(B.boots,B.bw,B.items)}
+else{const B=mageBuild(champ,T,en,me);h+=inv(B.boots,B.items)+bonusCards(champ)+why(B.boots,B.bw,B.items)}
+const tips=feedTips(en);if(tips.length)h+='<h3 style="margin-top:18px">Ennemis feed : ce qui change</h3>'+tips.map(t=>'<div class="alert">'+t+'</div>').join("");
+h+='<h3 style="margin-top:18px">Plan de lane</h3>';
+const m=champ==="Yone"?MI[opp]:champ==="Yasuo"?YI[opp]:null;
+if(m)h+=ficheG(champ,m);
+else if(champ==="Yone"||champ==="Yasuo")h+='<p class="small">Choisis le mid ennemi dans Partie pour voir ta fiche de match-up.</p>';
+else{const b=BONUS[champ];h+='<div class="card"><p>'+esc(b.plan)+'</p><p><strong>Match-ups les plus durs (op.gg) :</strong> '+esc(b.hard)+'</p><p><strong>Les plus faciles :</strong> '+esc(b.easy)+'</p><p class="small">Fiches détaillées par adversaire : Yone et Yasuo uniquement.</p></div>'}
+document.getElementById("midout").innerHTML=h}
+function bonusCards(c){const b=BONUS[c];return'<div class="cards"><div class="card"><h3>Runes ('+esc(c)+')</h3>'+b.run.map(r=>'<p><strong>'+r[0]+'</strong> : '+esc(r[1])+'</p>').join("")+'</div><div class="card"><h3>Sorts et départ</h3><p><strong>'+b.su+'</strong></p><p><strong>'+b.st+'</strong></p><p class="small">Sorts : '+b.sk+'</p></div></div>'}
+let curM="",curJ="",qM="";
+function renderMuMid(){
+const champ=S.a.mid;let h;
+if(champ!=="Yone"&&champ!=="Yasuo"){const b=BONUS[champ];h='<div class="card"><h2>'+esc(champ)+'</h2><p>'+esc(b.plan)+'</p><p><strong>Les plus durs :</strong> '+esc(b.hard)+'</p><p><strong>Les plus faciles :</strong> '+esc(b.easy)+'</p><p class="small">Les fiches détaillées existent pour Yone et Yasuo.</p></div>';document.getElementById("mumid").innerHTML=h;return}
+const src=champ==="Yone"?M:YM,idx=champ==="Yone"?MI:YI;
+if(!idx[curM])curM=idx[S.e.mid]?S.e.mid:(champ==="Yone"?"Veigar":"Ezreal");
+const list=src.filter(m=>norm(m.n).includes(norm(qM))).sort((a,b)=>a.wr-b.wr);
+h='<h2>'+esc(champ)+' : guide des match-ups</h2><p class="small">Taux de victoire de '+esc(champ)+' (op.gg Émeraude+, 26.23), du plus dur au plus facile. Clique pour voir comment le jouer.</p><input type="search" id="qm" placeholder="Chercher un adversaire…" value="'+esc(qM)+'" aria-label="Chercher un adversaire" style="max-width:360px"><div class="mgrid">'+list.map(m=>'<button class="mbtn'+(m.n===curM?" sel":"")+'" data-m="'+esc(m.n)+'">'+ci(m.n,"mi")+'<strong>'+esc(m.n)+'</strong>'+diff(m.d)+'<small>'+((m.n==="Yone"&&champ==="Yone")||m.n==="Jayce"?"pas de stat":'<span class="wr">'+m.wr.toFixed(1).replace(".",",")+' %</span>')+'</small></button>').join("")+'</div><div id="mfiche">'+(idx[curM]?ficheG(champ,idx[curM]):"")+'</div>';
+const had=document.activeElement&&document.activeElement.id==="qm";
+document.getElementById("mumid").innerHTML=h;
+if(had){const q=document.getElementById("qm");q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+function renderJg(){
+const champ=S.a.jgl,T=prof("e"),en=enemies(),me=meOf("jgl"),opp=S.e.jgl,yi=champ==="Master Yi",nm=yi?"Maître Yi":"Amumu";
+document.getElementById("pick-jgl").innerHTML='<h2>Loan joue :</h2><div class="chs big">'+JGS.map(n=>'<button data-jgl="'+esc(n)+'" aria-pressed="'+(S.a.jgl===n)+'">'+ci(n,"bi")+(n==="Master Yi"?"Maître Yi":n)+'</button>').join("")+'</div>'+(st("a","jgl")?'<p class="small">État dans la game : <strong>'+STL[st("a","jgl")]+'</strong> (modifiable dans Partie → En jeu).</p>':"");
+const B=yi?yiBuild(T,en,me):amuBuild(T,en,me);
+let h='<h2>'+nm+(opp?' contre '+esc(opp):"")+'</h2>'+(T.n?"":'<p class="small">Remplis l\'équipe ennemie dans Partie : le build s\'adapte.</p>')+inv(B.boots,B.items);
+h+='<div class="cards"><div class="card"><h3>Runes</h3>'+(yi?
+'<p><strong>Domination</strong> : Pluie de lames (Hail of Blades), Impact soudain, Souvenirs macabres, Chasseur de trésors</p><p><strong>Précision</strong> : Légende : alacrité + Coup de grâce</p><p><strong>Fragments</strong> : Vitesse d\'attaque, Adaptatif, PV évolutifs</p><p class="small">La page la plus jouée. Variante : Tempo mortel + Inspiration contre une compo très tanky'+(T.t>=2?" : c'est le cas ici.":".")+'</p>':
+'<p><strong>Précision</strong> : Conquérant (Conqueror), Triomphe, Légende : hâte, Baroud d\'honneur</p><p><strong>Domination</strong> : Coup bas + Chasseur ultime</p><p><strong>Fragments</strong> : Vitesse d\'attaque, Adaptatif, PV évolutifs</p><p class="small">La page la plus jouée. Variante : Répercussion (Aftershock) en Volonté si tu engages beaucoup contre une compo qui burst'+(T.a>=2?" : c'est le cas ici.":".")+'</p>')+
+'</div><div class="card"><h3>Sorts, smite, compétences</h3>'+(yi?
+'<p><strong>Saut éclair + Châtiment</strong> (Gustwalker, le familier de vitesse)</p><p class="small">Ordre : Q, E, W au début, puis max Q > E > W.</p><p class="small">Ton Q te rend intouchable : utilise-le pour esquiver un sort clé (étourdissement, ult), pas seulement pour engager.</p>':
+'<p><strong>Saut éclair + Châtiment</strong> (Mosstomper, le familier bouclier)</p><p class="small">Ordre : E, Q, W au début, puis max E > Q > W.</p><p class="small">Ton Q a deux charges : la première engage, la deuxième recolle la cible qui fuit.</p>')+'</div></div>';
+h+=why(B.boots,B.bw,B.items);
+const V=opp?jgVerdict(champ,opp):null;
+h+='<h3 style="margin-top:18px">Contre le jungler ennemi</h3>';
+if(V)h+='<div class="card"><p>'+(V.wr!=null?diff(jd(V.wr))+' <strong>'+DL[jd(V.wr)]+'</strong> · ':"")+'<span class="chip '+V.inv[0]+'">'+esc(V.inv[1])+'</span> '+(V.wr!=null?'<span class="small">'+nm+' gagne <span class="wr">'+V.wr.toFixed(1).replace(".",",")+' %</span> de ses parties contre '+esc(opp)+' (op.gg Émeraude+)</span>':'<span class="small">pas de stat op.gg pour ce match-up</span>')+'</p><p>'+esc(V.inv[2])+'</p><ul>'+V.L.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+else h+='<p class="small">Choisis le jungler ennemi dans Partie.</p>';
+h+='<h3 style="margin-top:18px">Où ganker en priorité</h3><div class="cards">'+gankPlan().map((g,i)=>'<div class="card"><h3>'+(i+1)+'. '+g.name+'</h3>'+(g.r.length?'<ul style="margin:0;padding-left:18px">'+g.r.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p class="small">Remplis les lanes pour plus de détails.</p>')+'</div>').join("")+'</div>';
+const d=DUO[S.a.mid+"|"+champ];
+h+='<h3>Avec Alvyn ('+esc(S.a.mid)+')</h3><div class="cards"><div class="card"><h3>Le combo</h3><div class="keys">'+esc(d.c)+'</div><p style="margin-top:8px">'+esc(d.p)+'</p></div><div class="card"><h3>Ganks mid</h3><p>'+esc(d.g)+'</p></div></div>';
+const tips=feedTips(en);if(tips.length)h+='<h3>Ennemis feed</h3>'+tips.map(t=>'<div class="alert">'+t+'</div>').join("");
+h+='<h3 style="margin-top:18px">Objectifs</h3><ul><li>Prends les grubs quand le top et le mid ont la prio, les dragons quand le bot et le mid l\'ont.</li><li>'+(yi?"Maître Yi tue les objectifs très vite : un dragon solo pendant que l'ennemi est visible de l'autre côté de la carte, c'est gratuit.":"Amumu tank bien les objectifs. Ton R protège le dragon si leur équipe arrive groupée.")+'</li><li>Avant chaque objectif, rentre à la base avec ton Châtiment disponible et ward une minute avant.</li></ul>';
+document.getElementById("jgout").innerHTML=h}
+const jd=w=>w>=55?1:w>=52?2:w>=48.5?3:w>=46?4:5;
+function renderMuJg(){
+const me=S.a.jgl,idx=me==="Master Yi"?0:1,nm=me==="Master Yi"?"Maître Yi":"Amumu";
+if(!JG[curJ]||curJ===me)curJ=JG[S.e.jgl]&&S.e.jgl!==me?S.e.jgl:"Lee Sin";
+const list=JNAMES.filter(n=>n!==me).sort((a,b)=>(JG[a][idx]??50)-(JG[b][idx]??50));
+const V=jgVerdict(me,curJ);
+document.getElementById("mujgl").innerHTML='<h2>'+nm+' : guide des match-ups</h2><p class="small">Taux de victoire de '+nm+' contre chaque jungler (op.gg Émeraude+'+(idx===0?", patch 26.19":", 26.23")+'), du plus dur au plus facile.</p><div class="mgrid">'+list.map(n=>{const w=JG[n][idx];return'<button class="mbtn'+(n===curJ?" sel":"")+'" data-j="'+esc(n)+'">'+ci(n,"mi")+'<strong>'+esc(n)+'</strong>'+(w!=null?diff(jd(w)):'<span class="small">—</span>')+'<small>'+(w!=null?'<span class="wr">'+w.toFixed(1).replace(".",",")+' %</span>':"pas de stat")+' · early '+["","faible","moyen","fort"][JG[n][2]]+'</small></button>'}).join("")+'</div>'+
+'<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0" class="vs">'+ci(me,"vi")+nm+' <span class="small">contre</span> '+ci(curJ,"vi")+esc(curJ)+'</h2>'+(V.wr!=null?'<span>'+diff(jd(V.wr))+' <strong>'+DL[jd(V.wr)]+'</strong></span>':"")+'</div><p style="margin-top:10px"><span class="chip '+V.inv[0]+'">'+esc(V.inv[1])+'</span></p><p>'+esc(V.inv[2])+'</p><ul>'+V.L.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'}
+function renderAll(){renderBoard();renderLive();renderCmp();renderFlow();renderMid();renderMuMid();renderJg();renderMuJg()}
+
+/* ---------- événements ---------- */
+const MAIN=document.querySelector("main");
+function showSug(inp){const box=inp.nextElementSibling;const r=search(inp.value);box.innerHTML=r.map((n,i)=>'<button type="button" class="'+(i===0?"first":"")+'" data-pick="'+esc(n)+'">'+ci(n,"si")+esc(n)+'</button>').join("");box.classList.toggle("on",r.length>0&&inp.value.trim()!=="");
+if(r.length===1&&norm(inp.value).length>=3&&norm(r[0])!==norm(S[inp.dataset.cb][inp.dataset.k]||"")){const sd=inp.dataset.cb,k=inp.dataset.k;inp.blur();box.classList.remove("on");pickChamp(sd,k,r[0])}}
+MAIN.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.cb)showSug(t);if(t.id==="qm"){qM=t.value;renderMuMid()}});
+MAIN.addEventListener("keydown",e=>{const t=e.target;if(!(t.dataset&&t.dataset.cb))return;
+if(e.key==="Enter"){e.preventDefault();const r=search(t.value);if(r.length){t.blur();pickChamp(t.dataset.cb,t.dataset.k,r[0])}}
+else if(e.key==="Escape"){t.value=S[t.dataset.cb][t.dataset.k];t.nextElementSibling.classList.remove("on")}});
+MAIN.addEventListener("focusin",e=>{const t=e.target;if(t.dataset&&t.dataset.cb){t.select();}});
+MAIN.addEventListener("focusout",e=>{const t=e.target;if(!(t.dataset&&t.dataset.cb))return;setTimeout(()=>{if(document.activeElement===t)return;
+if(t.value.trim()===""&&S[t.dataset.cb][t.dataset.k]){pickChamp(t.dataset.cb,t.dataset.k,"");return}
+t.value=S[t.dataset.cb][t.dataset.k];t.nextElementSibling.classList.remove("on");renderBoard()},180)});
+MAIN.addEventListener("mousedown",e=>{if(e.target.closest("[data-pick]"))e.preventDefault()});
+MAIN.addEventListener("click",e=>{
+const pk=e.target.closest("[data-pick]");if(pk){const inp=pk.parentElement.previousElementSibling;inp.blur();pickChamp(inp.dataset.cb,inp.dataset.k,pk.dataset.pick);return}
+const s=e.target.closest("[data-st]");if(s){const key=s.dataset.st;const cur=S.f[key]||"";const nx=STATES[(STATES.indexOf(cur)+1)%3];if(nx)S.f[key]=nx;else delete S.f[key];changed();return}
+const mb=e.target.closest("[data-mid]");if(mb){S.a.mid=mb.dataset.mid;changed();return}
+const jb=e.target.closest("[data-jgl]");if(jb){S.a.jgl=jb.dataset.jgl;changed();return}
+const mm=e.target.closest("[data-m]");if(mm){curM=mm.dataset.m;renderMuMid();document.getElementById("mfiche").scrollIntoView({behavior:"smooth",block:"start"});return}
+const jj=e.target.closest("[data-j]");if(jj){curJ=jj.dataset.j;renderMuJg();return}
+const as=e.target.closest("[data-as]");if(as){document.querySelectorAll("[data-as]").forEach(b=>b.setAttribute("aria-pressed",b===as?"true":"false"));document.querySelectorAll(".asec").forEach(x=>x.style.display=x.dataset.asec===as.dataset.as?"block":"none");return}
+const ls=e.target.closest("[data-ls]");if(ls){document.querySelectorAll("[data-ls]").forEach(b=>b.setAttribute("aria-pressed",b===ls?"true":"false"));document.querySelectorAll(".lsec").forEach(x=>x.style.display=x.dataset.lsec===ls.dataset.ls?"block":"none");return}
+const g=e.target.closest("[data-g]");if(g){document.querySelectorAll("[data-g]").forEach(b=>b.setAttribute("aria-pressed",b===g?"true":"false"));document.querySelectorAll(".gsec").forEach(x=>x.style.display=x.dataset.gs===g.dataset.g?"block":"none");return}
+const j=e.target.closest(".jump");if(j){e.preventDefault();document.getElementById(j.dataset.to).scrollIntoView({behavior:"smooth",block:"start"});return}
+});
+document.getElementById("b-ex").addEventListener("click",()=>{S.e={top:"Darius",jgl:"Lee Sin",mid:"Zed",adc:"Jinx",sup:"Soraka"};S.f={emid:"feed"};S.a.top=S.a.top||"Ornn";S.a.adc=S.a.adc||"Kai'Sa";S.a.sup=S.a.sup||"Leona";changed()});
+document.getElementById("b-reset").addEventListener("click",()=>{S.e={top:"",jgl:"",mid:"",adc:"",sup:""};for(const k of Object.keys(S.f))if(k[0]==="e")delete S.f[k];changed()});
+document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>{ROLE=b.dataset.role;markRole();save();share()}));
+function markRole(){document.querySelectorAll("[data-role]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.role===ROLE?"true":"false"))}
+const VIEWS=["partie","alvyn","loan"];
+function route(){const h=(location.hash||"").slice(1);const v=VIEWS.includes(h)?h:(ROLE==="jgl"&&!h?"loan":"partie");document.querySelectorAll("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===v))}
+window.addEventListener("hashchange",route);
+const CDT=[["Zed","W (ombre)"],["Talon","Q (saut) + W"],["Katarina","E (téléportation)"],["LeBlanc","W (dash/retour)"],["Akali","W (nuage)"],["Fizz","E (perche)"],["Ekko","E (dash) puis R"],["Qiyana","E (dash)"],["Diana","Q (sans Q, pas de reset du E)"],["Kassadin","R (téléportation)"],["Naafiri","Ses chiens"],["Locke","E (blink/dash)"]];
+document.getElementById("cdtable").innerHTML='<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line)">Assassin</th><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line)">Attends qu\'il utilise</th></tr></thead><tbody>'+CDT.map(r=>'<tr><td style="padding:6px;border-bottom:1px solid var(--line);font-weight:700">'+r[0]+'</td><td style="padding:6px;border-bottom:1px solid var(--line)">'+r[1]+'</td></tr>').join("")+'</tbody></table></div>';
+
+markRole();renderAll();route();
+const DU=/^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/;
+fetch("icons.json").then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const c={},i={};
+for(const[k,v]of Object.entries(d.champ||{}))if(CH[k]&&DU.test(v))c[k]=v;
+for(const[k,v]of Object.entries(d.item||{}))if(DU.test(v))i[k.toLowerCase()]=v;
+ICON={c,i};renderAll()}).catch(()=>{});
+
+/* ---------- synchro temps réel ---------- */
+const pill=document.getElementById("sync");
+const setPill=t=>{pill.textContent=t};
+function peersText(peers){const others=peers.filter(p=>!p.sameTab&&p.kind==="viewer");if(!others.length)return"Synchro active · seul sur la page pour l'instant";
+const names=others.map(p=>p.presence&&p.presence.r==="jgl"?"Loan":p.presence&&p.presence.r==="mid"?"Alvyn":"quelqu'un");return"Synchro active · avec "+names.join(", ")}
+(async()=>{let room=null;try{room=window.claude&&window.claude.use?await window.claude.use("room"):null}catch(e){room=null}
+if(!room){setPill("Synchro indisponible · chacun son écran");return}
+ROOM=room;
+room.onPeers(ch=>{let best=null;for(const p of ch.peers){if(p.sameTab)continue;const s=p.presence&&p.presence.s;if(s&&typeof s.t==="number"&&s.t>S.t&&(!best||s.t>best.t))best=s}
+if(best){const c=clean(best);if(c){S=c;save();renderAll()}}
+setPill(peersText(ch.peers))},()=>setPill("Synchro indisponible · chacun son écran"));
+share()})();
+}
+
+</script>
+</body>
+</html>
