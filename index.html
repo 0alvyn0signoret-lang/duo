@@ -1143,7 +1143,7 @@ const st=(sd,k)=>S.f[sd+k]||"";
 const meOf=k=>st("a",k)==="feed"?"ahead":st("a",k)==="behind"?"behind":"even";
 const save=()=>{try{localStorage.setItem("duo-av",JSON.stringify(S));localStorage.setItem("duo-role",ROLE)}catch(e){}};
 function changed(){S.t=Math.max(Date.now(),S.t+1);save();share();renderAll()}
-function share(){if(ROOM)ROOM.presence({s:S,r:ROLE}).catch(()=>{})}
+
 
 /* ---------- analyse ---------- */
 function prof(side){
@@ -1340,7 +1340,27 @@ const pill=document.getElementById("sync");
 const setPill=t=>{pill.textContent=t};
 function peersText(peers){const others=peers.filter(p=>!p.sameTab&&p.kind==="viewer");if(!others.length)return"Synchro active · seul sur la page pour l'instant";
 const names=others.map(p=>p.presence&&p.presence.r==="jgl"?"Loan":p.presence&&p.presence.r==="mid"?"Alvyn":"quelqu'un");return"Synchro active · avec "+names.join(", ")}
-(async()=>{let room=null;try{room=window.claude&&window.claude.use?await window.claude.use("room"):null}catch(e){room=null}
+const FB="https://duo-alvyn-loan-default-rtdb.europe-west1.firebasedatabase.app";
+const ROOMID=((new URLSearchParams(location.search).get("room")||"main").replace(/[^a-zA-Z0-9-]/g,"").slice(0,32))||"main";
+let FBON=false,fbTimer=null,lastBy="";
+function fbPush(){clearTimeout(fbTimer);fbTimer=setTimeout(()=>{fetch(FB+"/rooms/"+ROOMID+".json",{method:"PUT",body:JSON.stringify(JSON.stringify({s:S,r:ROLE}))}).catch(()=>setPill("Synchro : envoi impossible, réessaie"))},250)}
+function fbLabel(){return"Synchro en direct"+(lastBy?" · dernière modif : "+(lastBy==="jgl"?"Loan":"Alvyn"):"")}
+function startFB(){
+if(!window.EventSource){setPill("Synchro indisponible sur ce navigateur");return}
+FBON=true;setPill("Synchro : connexion…");
+const es=new EventSource(FB+"/rooms/"+ROOMID+".json");
+let first=true;
+es.addEventListener("put",ev=>{try{const m=JSON.parse(ev.data);if(m.path!=="/")return;const v=m.data;
+if(typeof v!=="string"){if(first&&S.t>0)fbPush();first=false;setPill(fbLabel());return}
+first=false;const o=JSON.parse(v);if(o&&(o.r==="mid"||o.r==="jgl"))lastBy=o.r;
+const c=clean(o&&o.s);if(c&&c.t>S.t){S=c;save();renderAll()}else if(c&&c.t<S.t)fbPush();
+setPill(fbLabel())}catch(e){}});
+es.onopen=()=>setPill(fbLabel());
+es.onerror=()=>setPill("Synchro : reconnexion…")}
+function share(){if(ROOM)ROOM.presence({s:S,r:ROLE}).catch(()=>{});if(FBON)fbPush()}
+(async()=>{
+if(!(window.claude&&window.claude.use)){startFB();return}
+let room=null;try{room=await window.claude.use("room")}catch(e){room=null}
 if(!room){setPill("Synchro indisponible · chacun son écran");return}
 ROOM=room;
 room.onPeers(ch=>{let best=null;for(const p of ch.peers){if(p.sameTab)continue;const s=p.presence&&p.presence.s;if(s&&typeof s.t==="number"&&s.t>S.t&&(!best||s.t>best.t))best=s}
